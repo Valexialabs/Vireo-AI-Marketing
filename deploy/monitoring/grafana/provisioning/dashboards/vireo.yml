@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: vireo
+    folder: Vireo
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

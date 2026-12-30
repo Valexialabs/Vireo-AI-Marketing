@@ -1,0 +1,16 @@
+# Litestream: continuous backup of the SQLite database to S3-compatible storage
+# (AWS S3, Cloudflare R2, Backblaze B2, MinIO). Replicates every second or so.
+# Used by the "backup" profile in docker-compose.prod.yml. Set in .env:
+#   LITESTREAM_ACCESS_KEY_ID, LITESTREAM_SECRET_ACCESS_KEY, LITESTREAM_BUCKET
+#   and for non-AWS storage LITESTREAM_ENDPOINT (e.g. https://<account>.r2.cloudflarestorage.com)
+# Restore on a new server (before starting Vireo):
+#   docker run --rm -v vireo-data:/data --env-file .env -v ./deploy/litestream.yml:/etc/litestream.yml \
+#     litestream/litestream restore -if-replica-exists /data/vireo.db
+dbs:
+  - path: /data/vireo.db
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: vireo
+        endpoint: ${LITESTREAM_ENDPOINT}
+        retention: 168h

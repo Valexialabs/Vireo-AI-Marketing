@@ -1,0 +1,28 @@
+# Local production-like run:  docker compose up --build   ->  http://localhost:4600
+# Fill in .env first (copy .env.example). The database lives in the vireo-data volume.
+# For a real server with your own domain and HTTPS, use deploy/docker-compose.prod.yml.
+services:
+  vireo:
+    build: .
+    image: vireo-dxp:latest
+    ports:
+      - "127.0.0.1:4600:4600" # this computer only, because sign-in is off below
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      # Sign-in is off for now. To bring it back: set this to "true" and fill in the Sign-in part of .env.
+      VIREO_SIGN_IN: "false"
+      VIREO_DATA_DIR: /data
+    volumes:
+      - vireo-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  vireo-data:

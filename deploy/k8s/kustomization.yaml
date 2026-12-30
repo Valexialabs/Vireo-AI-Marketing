@@ -1,0 +1,28 @@
+# Kubernetes manifests for Vireo DXP. Apply with:
+#   kubectl apply -k Vireo_DXP/deploy/k8s
+# Before applying:
+#   1. Set the image below to your published tag (see .github/workflows/vireo-cd.yml).
+#   2. Create the secret (see secret.example.yaml); never commit real values.
+#   3. Set your domain in ingress.yaml.
+# Vireo uses SQLite on a persistent volume, so it runs as ONE replica with the
+# Recreate strategy (a single writer). See the guide for scaling past one instance.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vireo
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+images:
+  - name: vireo-dxp
+    newName: ghcr.io/your-github-owner/vireo-dxp
+    newTag: "1.0.0"
+labels:
+  - pairs:
+      app.kubernetes.io/name: vireo
+      app.kubernetes.io/part-of: vireo-dxp
+    includeSelectors: true

@@ -1,0 +1,42 @@
+# Monitoring for Vireo: Prometheus (metrics + alert rules) and Grafana (dashboard).
+#
+#   1. Set VIREO_METRICS_TOKEN on the Vireo server (any long random string).
+#   2. Put the same token in deploy/monitoring/metrics_token (one line; this file is gitignored).
+#   3. From the Vireo_DXP folder:  npm run monitoring:up
+#   4. Open Grafana at http://localhost:3000 (admin / the GRAFANA_PASSWORD you set; default admin).
+#
+# VIREO_TARGET is where Prometheus finds Vireo. Default: the Vireo container on this machine.
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./metrics_token:/etc/prometheus/metrics_token:ro
+      - prometheus-data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    depends_on: [prometheus]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

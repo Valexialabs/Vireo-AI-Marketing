@@ -1,0 +1,10 @@
+# The SQLite database lives here. Back it up (npm run backup, or Litestream).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vireo-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

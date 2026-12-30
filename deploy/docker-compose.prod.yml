@@ -1,0 +1,70 @@
+# Production on your own server (any VPS with Docker), with free automatic HTTPS from Caddy.
+#
+#   1. Point your domain's DNS A record (and www) at the server's IP address.
+#   2. Copy .env.example to .env in the Vireo_DXP folder and fill it in.
+#   3. From the Vireo_DXP folder run:
+#        DOMAIN=example.com docker compose -f deploy/docker-compose.prod.yml up -d --build
+#
+# Caddy gets and renews the TLS certificate by itself. Data lives in the vireo-data volume:
+# back it up (see the guide). Run ONE vireo container: SQLite allows a single writer.
+services:
+  vireo:
+    build: ..
+    image: vireo-dxp:latest
+    env_file: ../.env
+    environment:
+      NODE_ENV: production
+      VIREO_DATA_DIR: /data
+      TRUST_PROXY: "1"
+    expose:
+      - "4600"
+    volumes:
+      - vireo-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }   # logs never fill the disk
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      vireo:
+        condition: service_healthy   # uses the image HEALTHCHECK (/api/health)
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN, e.g. DOMAIN=example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+  # Continuous backup to S3-compatible storage. Off by default; turn it on with
+  #   DOMAIN=example.com docker compose -f deploy/docker-compose.prod.yml --profile backup up -d
+  # and the LITESTREAM_* settings in .env (see deploy/litestream.yml).
+  litestream:
+    image: litestream/litestream:0.3.13
+    profiles: [backup]
+    depends_on:
+      - vireo
+    command: replicate
+    env_file: ../.env
+    volumes:
+      - vireo-data:/data
+      - ./litestream.yml:/etc/litestream.yml:ro
+    restart: unless-stopped
+
+volumes:
+  vireo-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,39 @@
+# Alert rules. To get notified (email, Slack, PagerDuty), add an Alertmanager and point
+# Prometheus at it; until then the alerts show at http://localhost:9090/alerts.
+groups:
+  - name: vireo
+    rules:
+      - alert: VireoDown
+        expr: up{job="vireo"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Vireo is not answering metrics scrapes
+          description: The server is down or unreachable. Check the container and /api/health.
+
+      - alert: VireoHighErrorRate
+        expr: |
+          sum(rate(vireo_http_requests_total{status="5xx"}[5m]))
+            / clamp_min(sum(rate(vireo_http_requests_total[5m])), 1e-9) > 0.02
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 2% of requests are failing
+          description: Look at the JSON logs for level "error" and the requestId of failing calls.
+
+      - alert: VireoSlowSdk
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(vireo_http_request_duration_seconds_bucket{route="/api/sdk/decide"}[5m]))) > 0.3
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: SDK decisions are slow (p95 above 300 ms)
+          description: Visitors may see content change late. Check CPU, disk and traffic.
+
+      - alert: VireoHighMemory
+        expr: vireo_process_resident_memory_bytes > 450e6
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Vireo is using more than 450 MB of memory
+          description: The Kubernetes limit is 512 MiB. Raise it or investigate a leak.

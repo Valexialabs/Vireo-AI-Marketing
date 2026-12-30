@@ -1,0 +1,17 @@
+{
+  "name": "@vireo/db",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SQLite persistence (node:sqlite), schema, settings, activity log and the internal event bus.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vireo/core": "*"
+  }
+}

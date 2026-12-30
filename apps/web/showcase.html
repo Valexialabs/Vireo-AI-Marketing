@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vireo Showcase Store: personalization and A/B testing, live</title>
+  <meta name="description" content="The official Vireo showcase store. See experiments, feature flags and personalized content change the page in real time, powered by the Vireo SDK." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root { --bg: #fffdf8; --fg: #1d1d1b; --card: #fff; --accent: #2f6b4f; --line: #ece7dc; --muted: #6b6f6a; --soft: #f4f1ea; }
+    body.dark { --bg: #14171a; --fg: #f1f1ee; --card: #1f2327; --line: #2c3237; --muted: #a3a8a2; --soft: #1a1e21; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--fg); transition: background .2s, color .2s; }
+    a { color: var(--accent); }
+    body.dark a { color: #9fd8b5; }
+    .notice { background: #f1f6ec; color: #2c3a2f; text-align: center; padding: 8px 16px; font-size: 13px; border-bottom: 1px solid var(--line); }
+    body.dark .notice { background: #1b2320; color: #cfe2d6; }
+    .strip { background: #2f6b4f; color: #fff; text-align: center; padding: 9px; font-size: 14px; display: none; }
+    header { display: flex; align-items: center; padding: 18px 32px; border-bottom: 1px solid var(--line); gap: 20px; flex-wrap: wrap; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+    header b { font-size: 20px; letter-spacing: -0.02em; }
+    header nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+    header a { color: inherit; text-decoration: none; opacity: .8; }
+    header a:hover { opacity: 1; }
+    .cart-pill { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+    .hero { padding: 64px 32px 40px; max-width: 1100px; margin: 0 auto; }
+    .hero h1 { font-size: clamp(36px, 5vw, 60px); letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 14px; max-width: 800px; }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 600px; line-height: 1.6; }
+    .hero-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 28px; font-size: 14px; color: var(--muted); }
+    .hero-stats b { display: block; font-size: 24px; color: var(--fg); }
+    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    .btn.small { padding: 9px 15px; font-size: 13.5px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .section { max-width: 1100px; margin: 0 auto; padding: 30px 32px 50px; }
+    .section h2 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .section .lede { color: var(--muted); margin: 0 0 24px; max-width: 720px; line-height: 1.6; }
+    .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+    body.dark .kicker { color: #9fd8b5; }
+    .pers { max-width: 1100px; margin: 0 auto 20px; padding: 0 32px; display: none; }
+    .pers .inner { background: #08251a; color: #eff6e9; border-radius: 18px; padding: 26px; }
+    .pers h3 { margin: 0 0 6px; color: #abff44; }
+    .pers small { display: block; margin-top: 10px; color: #9fc0ae; }
+    .collections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .collection { border: 1px solid var(--line); border-radius: 18px; padding: 22px; cursor: pointer; text-align: left; font: inherit; color: #1d1d1b; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .collection b { font-size: 20px; }
+    .collection span { color: #3b3b37; font-size: 13.5px; margin-top: 4px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .tab { background: transparent; border: 1px solid var(--line); color: var(--fg); border-radius: 999px; padding: 8px 15px; cursor: pointer; font-size: 14px; }
+    .tab.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .toolbar select { margin-left: auto; border-radius: 10px; padding: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .product .img { height: 170px; border-radius: 12px; margin-bottom: 14px; position: relative; }
+    .product .badge { position: absolute; top: 10px; left: 10px; background: #08251a; color: #abff44; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+    .product .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .product .price { font-weight: 700; font-size: 17px; }
+    .product p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 8px 0; }
+    .product .material { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .tag { display: inline-block; background: #e6f2dd; color: #2f6b4f; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+    body.dark .tag { background: #24382c; color: #cfe2d6; }
+    .rec { display: none; }
+    .rec-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .rec-list span { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; }
+    .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .cart-lines { list-style: none; padding: 0; margin: 0 0 14px; }
+    .cart-lines li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin-bottom: 14px; }
+    .cart-msg { font-size: 13.5px; color: var(--muted); margin-top: 10px; min-height: 1.2em; }
+    .decisions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .decisions h3 { margin: 0 0 12px; font-size: 17px; }
+    .kv { display: grid; gap: 8px; }
+    .kv div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+    .kv code { font-size: 12.5px; }
+    .on-pill { color: #1f7a3c; font-weight: 700; } .off-pill { color: #9a4b3c; font-weight: 700; }
+    body.dark .on-pill { color: #8ee0a6; } body.dark .off-pill { color: #f0a090; }
+    .reason { display: block; font-size: 12px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .counters div { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 13px; color: var(--muted); }
+    .counters b { display: block; font-size: 24px; color: var(--fg); }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .cols h3 { margin: 10px 0 8px; }
+    .cols p, .steps li, .faq p { line-height: 1.65; }
+    .steps { padding-left: 22px; display: grid; gap: 10px; max-width: 800px; }
+    .faq { display: grid; gap: 10px; max-width: 820px; }
+    .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+    .faq summary { cursor: pointer; font-weight: 700; }
+    .panel { position: fixed; right: 16px; bottom: 16px; width: 360px; background: #08251a; color: #eff6e9; border-radius: 16px; padding: 16px; font-size: 12.5px; box-shadow: 0 20px 50px rgba(0,0,0,.3); max-height: 70vh; overflow: auto; z-index: 10; }
+    .panel h4 { margin: 0 0 8px; color: #abff44; font-size: 13px; }
+    .panel pre { white-space: pre-wrap; margin: 6px 0; font-size: 11.5px; color: #cfe2d6; }
+    .panel button { background: #abff44; color: #08251a; border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 600; cursor: pointer; margin: 2px 4px 2px 0; font-size: 12px; }
+    .panel select { border-radius: 6px; padding: 3px; font-size: 12px; }
+    .panel .hide { float: right; background: transparent; color: #9fc0ae; padding: 0 4px; }
+    .panel.min pre, .panel.min .controls { display: none; }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; }
+    .foot { max-width: 1100px; margin: 0 auto; padding: 36px 32px 130px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 24px; font-size: 14px; }
+    .foot h4 { margin: 0 0 10px; font-size: 14px; }
+    .foot a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0; }
+    .foot p { color: var(--muted); line-height: 1.6; margin: 0; }
+    @media (max-width: 900px) {
+      .products, .cols { grid-template-columns: 1fr 1fr; }
+      .collections, .counters { grid-template-columns: 1fr 1fr; }
+      .two, .decisions { grid-template-columns: 1fr; }
+      .foot { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .products, .cols, .collections { grid-template-columns: 1fr; }
+      .panel { position: static; width: auto; margin: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="notice" role="note">Official Vireo showcase store. Products are samples: nothing is sold and no payment details are ever requested. <a href="/">Learn about Vireo</a></div>
+  <div class="strip" id="strip"></div>
+  <header>
+    <b>🌿 Vireo Showcase Store</b>
+    <nav>
+      <a href="#shop">Shop</a>
+      <a href="#collections">Collections</a>
+      <a href="#decisions">Live decisions</a>
+      <a href="#how">How it works</a>
+      <a href="/">Vireo platform</a>
+    </nav>
+    <span class="cart-pill" id="cartPill">Sample cart: 0</span>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">Live demo of the Vireo SDK</div>
+    <h1 id="headline">Loading…</h1>
+    <p>Sustainable homeware, made to last. Every headline, banner and recommendation on this page is chosen live by the Vireo SDK. Change the visitor profile in the inspector to see it adapt.</p>
+    <button class="btn" id="cta">…</button>
+    <button class="btn secondary" id="signup">Create account</button>
+    <div class="hero-stats">
+      <div><b>12</b>sample products</div>
+      <div><b>4</b>collections</div>
+      <div><b id="statFlags">–</b>feature flags evaluated</div>
+      <div><b id="statExps">–</b>experiments running for you</div>
+    </div>
+  </section>
+
+  <section class="pers" id="pers"><div class="inner"><h3 id="persHead"></h3><div id="persBody"></div><small id="persWhy"></small></div></section>
+
+  <section class="section" id="collections">
+    <div class="kicker">Collections</div>
+    <h2>Shop by room</h2>
+    <p class="lede">Pick a collection to filter the products below. The filter is plain page code; the headline, banner and recommendations around it come from Vireo.</p>
+    <div class="collections">
+      <button class="collection" data-cat="Living" style="background:#e9dfcb"><b>Living</b><span>Throws, cushions and blankets</span></button>
+      <button class="collection" data-cat="Kitchen" style="background:#dbe3d4"><b>Kitchen</b><span>Stoneware, boards and linen</span></button>
+      <button class="collection" data-cat="Bedroom" style="background:#d7dde6"><b>Bedroom</b><span>Bedding and soft furnishings</span></button>
+      <button class="collection" data-cat="Decor" style="background:#ece0c2"><b>Decor</b><span>Vases, candles and accents</span></button>
+    </div>
+  </section>
+
+  <section class="section" id="shop">
+    <div class="kicker">The collection</div>
+    <h2>All products</h2>
+    <p class="lede">These sample products come from Commerce. <b>Add to cart</b> and <b>Buy</b> send real tracking events to Vireo, so you can watch them arrive in the workspace. No order is placed.</p>
+    <div class="toolbar" id="tabs">
+      <button class="tab on" data-filter="All">All</button>
+      <button class="tab" data-filter="Living">Living</button>
+      <button class="tab" data-filter="Kitchen">Kitchen</button>
+      <button class="tab" data-filter="Bedroom">Bedroom</button>
+      <button class="tab" data-filter="Decor">Decor</button>
+      <select id="sort" aria-label="Sort products">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+    </div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <section class="section rec" id="rec">
+    <div class="card">
+      <div class="kicker">Feature flag: ai_recommendations</div>
+      <h2 style="font-size:24px">✨ Recommended for you <span id="recCount" style="font-size:15px;font-weight:500;color:var(--muted)"></span></h2>
+      <p class="lede" style="margin:0">This block appears only when the flag is on for your profile. The flag's <code>max_items</code> variable sets how many products it shows. The picks use a simple sample rule.</p>
+      <div class="rec-list" id="recList"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="two">
+      <div class="card">
+        <div class="kicker">Sample cart</div>
+        <h2 style="font-size:24px">Your cart</h2>
+        <ul class="cart-lines" id="cartLines"><li><span>Your cart is empty.</span><span></span></li></ul>
+        <div class="cart-total"><span>Sample total</span><span id="cartTotal">$0</span></div>
+        <button class="btn" id="checkout">Start checkout (sample)</button>
+        <button class="btn secondary small" id="clearCart">Empty cart</button>
+        <div class="cart-msg" id="cartMsg"></div>
+      </div>
+      <div class="card">
+        <div class="kicker">What the cart sends</div>
+        <h2 style="font-size:24px">Events behind the buttons</h2>
+        <table>
+          <thead><tr><th>Button</th><th>Event sent to Vireo</th></tr></thead>
+          <tbody>
+            <tr><td>Main hero button</td><td><code>cta_click</code></td></tr>
+            <tr><td>Create account</td><td><code>signup</code></td></tr>
+            <tr><td>Add to cart</td><td><code>add_to_cart</code></td></tr>
+            <tr><td>Buy</td><td><code>purchase</code> with the price as value</td></tr>
+            <tr><td>Start checkout</td><td><code>checkout_start</code> with the cart total</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="decisions">
+    <div class="kicker">Live decisions</div>
+    <h2>What Vireo decided for you</h2>
+    <p class="lede">This is the real decision the SDK received for your visitor ID and profile. Change the profile in the inspector and apply it: these cards update.</p>
+    <div class="decisions">
+      <div class="card"><h3>Your visitor</h3><div class="kv" id="decVisitor"></div></div>
+      <div class="card"><h3>Experiments</h3><div class="kv" id="decExps"></div></div>
+      <div class="card"><h3>Feature flags</h3><div class="kv" id="decFlags"></div></div>
+      <div class="card"><h3>Personalization</h3><div class="kv" id="decPers"></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="kicker">Tracking</div>
+    <h2>Events you've sent this visit</h2>
+    <p class="lede">Every event below was recorded by the Vireo server. "Credited to" lists the experiments that counted it.</p>
+    <div class="counters">
+      <div><b id="cEvents">0</b>events sent</div>
+      <div><b id="cCart">0</b>added to cart</div>
+      <div><b id="cBuys">0</b>purchases</div>
+      <div><b id="cValue">$0</b>sample value</div>
+    </div>
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Event</th><th>Value</th><th>Credited to</th></tr></thead>
+        <tbody id="events"><tr><td colspan="4" style="color:var(--muted)">No events yet. Click a button above.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="lede" style="margin-top:14px">See them in the workspace too: <a href="/app/analytics">Analytics → Live events</a>.</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="kicker">How it works</div>
+    <h2>What's happening on this page</h2>
+    <p class="lede">Three Vireo features are working on this page right now. Change the visitor profile in the inspector to watch each one react.</p>
+    <div class="cols">
+      <div class="card"><span class="tag">A/B test</span><h3>The headline</h3><p>The big headline and button above are an experiment. Each visitor is hashed into one variation and keeps it on every visit. Click <b>New visitor</b> to get a fresh assignment.</p></div>
+      <div class="card"><span class="tag">Feature flag</span><h3>Banners and recommendations</h3><p>The free-shipping strip and the recommendations block are feature flags. The strip changes its message by country; the recommendations turn on only for enterprise visitors.</p></div>
+      <div class="card"><span class="tag">Personalization</span><h3>The dark message box</h3><p>The message under the hero changes by audience. Switch the plan to <b>enterprise</b> or the device to <b>mobile</b> and apply the profile to see a different message.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="kicker">Profiles to try</div>
+    <h2>Change the profile, see the page change</h2>
+    <p class="lede">Set these in the inspector (bottom right), then click <b>Apply profile</b>. Results follow the sample workspace's settings.</p>
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th>Profile</th><th>What changes</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>Plan: enterprise</b></td><td>An enterprise message under the hero, and the recommendations block with 8 products</td><td>The personalization campaign and the <code>ai_recommendations</code> flag both target the Enterprise audience</td></tr>
+          <tr><td><b>Device: mobile</b></td><td>A mobile message under the hero</td><td>The campaign's second experience targets Mobile visitors</td></tr>
+          <tr><td><b>Country: GB or DE</b></td><td>The free-shipping strip at the top switches to a UK &amp; Germany offer</td><td>The <code>free_shipping_banner</code> flag has a rule for that audience that overrides its <code>message</code> variable</td></tr>
+          <tr><td><b>New visitor</b></td><td>Possibly a different headline and button</td><td>A new visitor ID is hashed into the <code>homepage_hero</code> experiment again</td></tr>
+          <tr><td><b>Any profile, second visit</b></td><td>You may join the pricing experiment</td><td><code>pricing_layout</code> runs for Returning visitors only</td></tr>
+          <tr><td><b>Dark mode</b></td><td>The whole store turns dark</td><td>Switch the <code>dark_mode</code> flag on in <a href="/app/flags">Feature Flags</a>, then reload</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="kicker">Try it</div>
+    <h2>Try it in four steps</h2>
+    <ol class="steps">
+      <li><b>Pick a profile.</b> In the inspector, choose a device, plan and country, then click <b>Apply profile</b>.</li>
+      <li><b>Watch the page change.</b> The headline, banner and message update, and the Live decisions cards show each decision with its reason.</li>
+      <li><b>Click Buy.</b> The purchase is recorded and credited to each running experiment. No payment is taken.</li>
+      <li><b>See the result.</b> Open the <a href="/app/analytics">workspace analytics</a>: your event appears under Live events within seconds.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <div class="kicker">The sample collection</div>
+    <h2>About the products</h2>
+    <p class="lede">The products are invented to make the demo feel like a real shop. Their descriptions show the kind of content a store would test and personalize with Vireo.</p>
+    <div class="cols">
+      <div class="card"><span class="tag">Materials</span><h3>Natural first</h3><p>Linen, wool, oak, stoneware and brass: the descriptions favour natural, long-lasting materials.</p></div>
+      <div class="card"><span class="tag">Content</span><h3>Written to be tested</h3><p>Headlines, product copy and calls to action like these are what teams A/B test and personalize every day.</p></div>
+      <div class="card"><span class="tag">Your store</span><h3>Bring your own catalog</h3><p>On your own site, Vireo works with your real products, pages and checkout. Nothing here needs to change your stack.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="kicker">Questions</div>
+    <h2>About this store</h2>
+    <div class="faq">
+      <details><summary>Can I really buy these products?</summary><p>No. This is Vireo's official showcase. The products are samples, nothing is sold, and no payment details are ever requested.</p></details>
+      <details><summary>What happens when I click Start checkout?</summary><p>A <code>checkout_start</code> event with your sample cart total is sent to Vireo, and the page confirms it. No order is created and no payment page opens.</p></details>
+      <details><summary>What data does this page store?</summary><p>A random visitor ID and the profile you pick, both in your browser's local storage. The sample cart lives only in this tab. See the <a href="/legal/privacy">privacy notice</a> for details.</p></details>
+      <details><summary>How do I add this to my own website?</summary><p>Copy the two-line snippet from <a href="/app/developers">Developers</a> and paste it into your pages. The <a href="/help">Help centre</a> walks you through it.</p></details>
+      <details><summary>Why does my headline differ from a friend's?</summary><p>You were assigned different variations of the same experiment. That's how A/B testing compares versions fairly.</p></details>
+      <details><summary>Is the recommendation block real AI?</summary><p>In this demo the flag decides whether the block appears and how many items it shows; the picks themselves use a simple sample rule.</p></details>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <h4>Live SDK inspector <button class="hide" id="togglePanel" aria-label="Minimise inspector">–</button></h4>
+    <div class="controls">
+      <div>Visitor profile:
+        <select id="device"><option>desktop</option><option>mobile</option><option>tablet</option></select>
+        <select id="plan"><option>free</option><option>pro</option><option>enterprise</option></select>
+        <select id="country"><option>US</option><option>GB</option><option>DE</option><option>IN</option></select>
+      </div>
+      <div style="margin-top:6px">
+        <button id="apply">Apply profile</button><button id="newUser">New visitor</button>
+      </div>
+    </div>
+    <pre id="info">Initializing…</pre>
+    <pre id="log"></pre>
+  </aside>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <h4>🌿 Vireo Showcase Store</h4>
+        <p>An official demo of the Vireo digital experience platform. Products are samples; nothing is sold.</p>
+      </div>
+      <div>
+        <h4>This store</h4>
+        <a href="#shop">All products</a>
+        <a href="#collections">Collections</a>
+        <a href="#decisions">Live decisions</a>
+        <a href="#how">How it works</a>
+      </div>
+      <div>
+        <h4>Vireo</h4>
+        <a href="/">Platform</a>
+        <a href="/guide">Platform guide</a>
+        <a href="/help">Help centre</a>
+        <a href="/app/developers">Install the SDK</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="/legal/privacy">Privacy notice</a>
+        <a href="/legal/terms">Terms of use</a>
+        <span style="color:var(--muted);display:block;padding-top:8px">© Vireo</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/sdk/vireo.js"></script>
+  <script type="module" src="/src/showcase/showcase.ts"></script>
+</body>
+</html>

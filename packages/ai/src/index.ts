@@ -1,0 +1,25 @@
+// @vireo/ai: Claude-powered features. Every feature has an offline fallback.
+export { generateIdeas, generateCopy, summarizeExperiment, chat, describeError } from "./assistant.ts";
+export type { Ai, ChatContext, ChatTurn, CopyVariation, ResultSummary, TestIdea, Verdict } from "./assistant.ts";
+export { supportChat, offlineSupport, SUPPORT_STARTERS, SUPPORT_LINKS } from "./support.ts";
+export type { SupportReply } from "./support.ts";
+export { auditUrl, botBlocked, assertPublic, fetchText } from "./readiness.ts";
+export type { ReadinessCheck, ReadinessReport } from "./readiness.ts";
+export { AGENTS, AGENT_MAP, publicAgents } from "./agents/catalog.ts";
+export { TEAMMATES, listCustomAgents, saveCustomAgent, deleteCustomAgent, customId, scoreReport } from "./agents/studio.ts";
+export { getBrand, saveBrand, checkBrand } from "./brand.ts";
+export type { Brand, BrandCheck } from "./brand.ts";
+export { translateContent, LANGUAGES } from "./translate.ts";
+export { TOOLS, toolDefs, callTool } from "./agents/tools.ts";
+export { runAgent, listRuns, getRun, runSweep, latestSweep, agentUsageToday } from "./agents/runner.ts";
+export { isWriteTool, sampleRatioCheck, segmentBreakdown, dailyMetrics, segmentConversion, baselineRate } from "./agents/tools.ts";
+export type * from "./agents/types.ts";
+export { APPS, APP_MAP, publicApps, cleanInput, runApp, editBlock, refineBlock, canRefine } from "./apps/index.ts";
+export { auditPage } from "./apps/cro.ts";
+export type { AppInput, AppRun } from "./apps/index.ts";
+export { CATEGORIES } from "./apps/types.ts";
+export type { AppDef, AppResult, Block, PublicApp } from "./apps/types.ts";
+export { readTable, column, cell, toNumber, groupBy } from "./apps/kit.ts";
+export { replyToReview, reviewThemes, writeSocial } from "./marketing.ts";
+export type { SocialAsk } from "./marketing.ts";
+export { claudeBusy } from "./agents/runner.ts";

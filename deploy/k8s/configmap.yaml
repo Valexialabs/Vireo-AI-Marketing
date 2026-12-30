@@ -1,0 +1,18 @@
+# Non-secret settings. Secrets (password hash, session secret, API keys) go in the
+# "vireo-secrets" Secret instead: see secret.example.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vireo-config
+data:
+  NODE_ENV: production
+  PORT: "4600"
+  HOST: 0.0.0.0
+  TRUST_PROXY: "1"
+  VIREO_DATA_DIR: /data
+  VIREO_JOBS: "true"
+  VIREO_SEED_SAMPLE_DATA: "false"
+  VIREO_WORKSPACE_NAME: My workspace
+  VIREO_COMPANY_NAME: ""
+  VIREO_CONTACT_EMAIL: ""
+  VIREO_PUBLIC_URL: https://vireo.example.com

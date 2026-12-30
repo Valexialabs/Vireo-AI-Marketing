@@ -1,0 +1,51 @@
+# Render Blueprint for Vireo (one Docker web service with a persistent disk).
+# In Render: New > Blueprint, pick this repository, and set the Blueprint path to
+# Vireo_DXP/deploy/render.yaml. Render asks for the values marked sync: false.
+# Then add your domain under the service's Settings > Custom Domains.
+services:
+  - type: web
+    name: vireo
+    runtime: docker
+    plan: starter            # a paid plan is needed for a persistent disk
+    rootDir: Vireo_DXP
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/ready
+    numInstances: 1          # SQLite: keep exactly one instance
+    disk:
+      name: vireo-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VIREO_DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "1"
+      - key: VIREO_JOBS
+        value: "true"
+      - key: VIREO_SEED_SAMPLE_DATA
+        value: "false"
+      - key: VIREO_SESSION_SECRET
+        generateValue: true
+      - key: VIREO_METRICS_TOKEN
+        generateValue: true
+      - key: VIREO_ADMIN_EMAILS
+        sync: false
+      - key: VIREO_GOOGLE_CLIENT_ID
+        sync: false
+      - key: VIREO_GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: VIREO_ADMIN_PASSWORD_HASH   # backup sign-in
+        sync: false
+      - key: VIREO_COMPANY_NAME
+        sync: false
+      - key: VIREO_CONTACT_EMAIL
+        sync: false
+      - key: VIREO_PUBLIC_URL
+        sync: false
+      - key: VIREO_WORKSPACE_NAME
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

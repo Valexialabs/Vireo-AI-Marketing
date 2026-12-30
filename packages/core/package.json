@@ -1,0 +1,18 @@
+{
+  "name": "@vireo/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pure experimentation logic: statistics, deterministic bucketing and audience matching. No I/O.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./stats": "./src/stats.ts",
+    "./bucketing": "./src/bucketing.ts",
+    "./audiences": "./src/audiences.ts",
+    "./playbooks": "./src/playbooks.ts"
+  },
+  "scripts": {
+    "test": "node --no-warnings --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

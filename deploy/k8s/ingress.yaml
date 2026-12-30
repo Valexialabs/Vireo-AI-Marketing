@@ -1,0 +1,25 @@
+# HTTPS with ingress-nginx and cert-manager (Let's Encrypt). Replace vireo.example.com
+# with your domain, and create a ClusterIssuer named letsencrypt (cert-manager docs).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vireo
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [vireo.example.com]
+      secretName: vireo-tls
+  rules:
+    - host: vireo.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vireo
+                port:
+                  name: http

@@ -1,0 +1,23 @@
+{
+  "name": "@vireo/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vireo REST API, SDK endpoints, background jobs and the built web app in production.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --no-warnings src/index.ts",
+    "start": "node --no-warnings src/index.ts",
+    "seed": "node --no-warnings src/seed-cli.ts --reset",
+    "test": "node --no-warnings --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "backup": "node --no-warnings src/cli/backup.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@vireo/core": "*",
+    "@vireo/db": "*",
+    "@vireo/engine": "*",
+    "@vireo/ai": "*",
+    "@vireo/sdk": "*"
+  }
+}
