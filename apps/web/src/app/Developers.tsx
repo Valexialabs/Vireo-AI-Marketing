@@ -112,7 +112,7 @@ export default function Developers() {
             <h3>SDK key</h3>
             <p className="small muted">Sent with every SDK request. Rotating it breaks existing installs until they're updated.</p>
             <div className="row"><code className="grow" style={{ background: "var(--mint-2)", padding: "8px 10px", borderRadius: 8, overflow: "hidden", textOverflow: "ellipsis" }}>{data?.sdkKey}</code></div>
-            <div className="row mt8">
+            <div className="row wrap mt8">
               <button className="btn btn-ghost btn-sm" onClick={() => { void navigator.clipboard?.writeText(data?.sdkKey ?? ""); toast("Copied"); }}>Copy</button>
               <button className="needs-edit btn btn-danger btn-sm" onClick={async () => { if (confirm("Rotate the SDK key? The showcase store fetches the new key automatically.")) { setData(await api.post<{ sdkKey: string }>("/settings/sdk-key/rotate")); toast("Key rotated"); } }}>Rotate</button>
             </div>

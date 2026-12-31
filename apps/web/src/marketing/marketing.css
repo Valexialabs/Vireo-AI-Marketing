@@ -33,7 +33,8 @@
 .mk-window .side { background: var(--forest); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
 .mk-window .side button { all: unset; cursor: pointer; padding: 8px 10px; border-radius: 8px; color: #b9d3c3; font-size: 13px; font-weight: 500; }
 .mk-window .side button:hover { color: #fff; }
-.mk-window .side button.on { background: var(--lime); color: var(--forest); font-weight: 600; }
+.mk-window .side button.on { background: rgba(171,255,68,.14); color: #fff; font-weight: 600; }
+.mk-window .side button.on svg { color: var(--lime); }
 .mk-window .body { padding: 22px; }
 .mk-window .mini-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 10px; padding: 11px 12px; border-radius: 10px; background: #fff; margin-bottom: 8px; font-size: 13px; align-items: center; border: 1px solid var(--line); }
 @media (max-width: 760px) { .mk-window { grid-template-columns: 1fr; } .mk-window .side { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 10px; } .mk-window .side button { flex: none; } }

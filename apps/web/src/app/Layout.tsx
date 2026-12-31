@@ -75,6 +75,7 @@ function Shell() {
   const reviewCount = useReviewCount();
   const { pathname } = useLocation();
   const [open, setOpen] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "") as string[]; } catch { return FIRST_OPEN; } });
+  const place = sections.flatMap((s) => s.tools.map((tool) => ({ sec: s.sec, tool }))).find((x) => isAt(pathname, x.tool.to));
   const [menu, setMenu] = useState(false);
   const [finding, setFinding] = useState(false);
   const toggle = (sec: string): void => { const next = open.includes(sec) ? open.filter((x) => x !== sec) : [...open, sec]; setOpen(next); try { localStorage.setItem(KEEP, JSON.stringify(next)); } catch { /* private window */ } };
@@ -122,8 +123,11 @@ function Shell() {
       <div className="main">
         <div className="topbar">
           <button type="button" className="menu-open" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu} aria-controls="menu"><Icon name="menu" size={22} /></button>
-          <span className="muted small wide-only">Workspace</span>
-          <b className="topbar-name">{workspace}</b>
+          <div className="where">
+            <b className="topbar-name">{workspace}</b>
+            {place && place.sec !== sections[0]?.sec && <span className="wide-only">{place.sec}</span>}
+            {place && <span className="wide-only">{place.tool.label}</span>}
+          </div>
           <div className="right row">
             <button type="button" className="btn btn-ghost btn-sm phone-only" onClick={() => setFinding(true)} aria-label="Find a tool"><Icon name="search" size={15} /></button>
             <a className="btn btn-ghost btn-sm wide-only" href="/showcase" target="_blank" rel="noreferrer"><Icon name="ext" size={15} /> Showcase store</a>

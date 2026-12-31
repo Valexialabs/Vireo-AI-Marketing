@@ -56,20 +56,13 @@
 }
 
 /* Closed state: a labelled pill so visitors can tell it's an AI chat */
-.sc-pill { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; padding: 6px 16px 6px 6px; border-radius: 999px; cursor: pointer; background: linear-gradient(135deg, #0d3a29, #08251a); color: #fff; box-shadow: 0 12px 34px rgba(8,37,26,.4); position: relative; transition: transform .15s ease, box-shadow .15s ease; animation: sc-pop .4s cubic-bezier(.2,.8,.2,1); }
-.sc-pill::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; padding: 3px; background: linear-gradient(135deg, #abff44, #4fd18b, #abff44); background-size: 200% 200%; animation: sc-glow 3s linear infinite; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.sc-pill { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; padding: 6px 16px 6px 6px; border-radius: 999px; cursor: pointer; background: #0d3a29; color: #fff; box-shadow: 0 0 0 1px rgba(239,246,233,.2), 0 8px 24px rgba(8,37,26,.28); position: relative; transition: transform .15s ease, box-shadow .15s ease; animation: sc-pop .4s cubic-bezier(.2,.8,.2,1); }
 .sc-pill:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(8,37,26,.5); }
 .sc-pill:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
-.sc-pill-icon { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--forest); display: grid; place-items: center; flex: none; }
-.sc-pill-icon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 rgba(171,255,68,.6); animation: sc-pulse 2.2s infinite; }
-.sc-spark { position: absolute; top: 10px; left: 13px; color: var(--forest); animation: sc-twinkle 2.2s ease-in-out infinite; }
-.sc-ai-badge { position: absolute; top: -5px; right: -7px; background: #fff; color: var(--forest); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; padding: 2px 6px; border-radius: 999px; border: 2px solid var(--forest); line-height: 1.2; }
+.sc-pill-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--lime); color: var(--forest); display: grid; place-items: center; flex: none; }
 .sc-pill-text { display: flex; flex-direction: column; line-height: 1.2; }
 .sc-pill-text strong { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 .sc-pill-text small { font-size: 12px; color: var(--lime-2); font-weight: 500; }
-@keyframes sc-pulse { 0% { box-shadow: 0 0 0 0 rgba(171,255,68,.55); } 70% { box-shadow: 0 0 0 14px rgba(171,255,68,0); } 100% { box-shadow: 0 0 0 0 rgba(171,255,68,0); } }
-@keyframes sc-glow { to { background-position: 200% 200%; } }
-@keyframes sc-twinkle { 0%, 100% { transform: scale(.8); opacity: .7; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
 @keyframes sc-pop { from { opacity: 0; transform: translateY(10px) scale(.9); } }
 
 /* Greeting bubble above the pill */
@@ -81,8 +74,8 @@
 .sc-teaser-x:focus-visible { outline: 2px solid var(--lime); }
 
 @media (max-width: 520px) {
-  .sc-teaser { max-width: calc(100vw - 40px); }
+  .sc-teaser { display: none; } /* it would cover the page on a phone */
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-pill, .sc-pill::before, .sc-pill-icon::after, .sc-spark, .sc-teaser { animation: none; }
+  .sc-pill, .sc-teaser { animation: none; }
 }

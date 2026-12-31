@@ -24,9 +24,9 @@ const signedMoney = (v: number): string => (v < 0 ? `-${money(-v)}` : money(v));
 
 function Change({ now, before }: { now: number; before: number | null }) {
   if (before == null) return <>last 30 days</>;
-  if (before <= 0) return <>{now === before ? "same as" : now > before ? "up on" : "down on"} the 30 days before</>;
+  if (before <= 0) return <>{now === before ? "same as" : now > before ? "up on" : "down on"} previous</>;
   const d = now / before - 1;
-  return <><span className={d > 0 ? "pos" : d < 0 ? "neg" : ""}>{d > 0 ? "▲" : d < 0 ? "▼" : ""} {Math.abs(d) < 0.0005 ? "same" : `${Math.abs(d * 100).toFixed(Math.abs(d) < 0.1 ? 1 : 0)}%`}</span> vs the 30 days before</>;
+  return <><span className={d > 0 ? "pos" : d < 0 ? "neg" : ""}>{d > 0 ? "▲" : d < 0 ? "▼" : ""} {Math.abs(d) < 0.0005 ? "same" : `${Math.abs(d * 100).toFixed(Math.abs(d) < 0.1 ? 1 : 0)}%`}</span> vs previous</>;
 }
 
 function day(at: string): { text: string; late: boolean } {
@@ -67,8 +67,8 @@ function WithPlan({ children }: { children: ReactNode }) {
           <Ring value={data.score} />
           <div className="grow">
             <div className="card-head"><h3>{data.next.length ? "Do this next" : "Marketing score"}</h3></div>
-            {data.next.length ? <div className="grid" style={{ gap: 10 }}>{data.next.map((n) => <Link key={n.id} to={n.to} style={{ textDecoration: "none" }}><b>{n.title}</b><span className="small" style={{ display: "block" }}>{n.why}</span></Link>)}</div> : <p style={{ margin: 0 }}>Everything in your plan is done.</p>}
-            <Link className="btn btn-lime btn-sm mt16" to="/app/growth">Open the Growth Plan</Link>
+            {data.next.length ? <div className="grid mb16" style={{ gap: 10 }}>{data.next.map((n) => <Link key={n.id} to={n.to} style={{ textDecoration: "none" }}><b>{n.title}</b><span className="small" style={{ display: "block" }}>{n.why}</span></Link>)}</div> : <p style={{ margin: 0 }}>Everything in your plan is done.</p>}
+            <Link className="btn btn-lime btn-sm" to="/app/growth">Open the Growth Plan</Link>
           </div>
         </div>
       </div>}
@@ -88,15 +88,15 @@ export default function Dashboard() {
   const doable = DO.filter((d) => can(d.m, "edit"));
   return (
     <div className="page">
-      <PageHead title={`${hello()}${name ? `, ${name}` : ""}`} sub="The last 30 days, and what needs you today." />
-      {doable.length > 0 && <div className="home-do">{doable.map((d) => <Link key={d.to} className="btn btn-ghost" style={{ background: "#fff" }} to={d.to}><Icon name={d.icon} size={16} /> {d.t}</Link>)}</div>}
+      <PageHead title={`${hello()}${name ? `, ${name}` : ""}`} sub="The last 30 days against the 30 before, and what needs you today." />
+      {doable.length > 0 && <div className="home-do">{doable.map((d) => <Link key={d.to} className="btn btn-ghost btn-sm" to={d.to}><Icon name={d.icon} size={16} /> {d.t}</Link>)}</div>}
 
       <div className="home-nums">
         {m.sales && <Link to="/app/analytics"><Stat dark label="Sales" value={money(m.sales.now)} sub={<Change {...m.sales} />} /></Link>}
         {m.orders && <Link to="/app/analytics"><Stat label="Orders" value={num(m.orders.now)} sub={<Change {...m.orders} />} /></Link>}
         {m.visitors && <Link to="/app/analytics"><Stat label="Visitors" value={num(m.visitors.now)} sub={<Change {...m.visitors} />} /></Link>}
         {m.leads && <Link to="/app/forms"><Stat label="Form answers" value={num(m.leads.now)} sub={<Change {...m.leads} />} /></Link>}
-        {m.adProfit && <Link to="/app/ad-returns"><Stat label="Profit after ads" value={<span className={m.adProfit.now < 0 ? "neg" : ""}>{signedMoney(m.adProfit.now)}</span>} sub={m.adProfit.before == null ? "last 30 days" : `${signedMoney(m.adProfit.before)} the 30 days before`} /></Link>}
+        {m.adProfit && <Link to="/app/ad-returns"><Stat label="Profit after ads" value={<span className={m.adProfit.now < 0 ? "neg" : ""}>{signedMoney(m.adProfit.now)}</span>} sub={m.adProfit.before == null ? "last 30 days" : `was ${signedMoney(m.adProfit.before)}`} /></Link>}
         {rating && rating.average != null && <Link to="/app/reviews"><Stat label="Rating" value={`${rating.average} ★`} sub={`from ${num(rating.count)} review${rating.count === 1 ? "" : "s"}`} /></Link>}
       </div>
 

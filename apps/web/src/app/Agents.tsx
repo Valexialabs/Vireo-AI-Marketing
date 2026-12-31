@@ -20,8 +20,8 @@ export const SEV: Record<Severity, { label: string; bg: string; fg: string }> = 
 };
 export const SevBadge = ({ s }: { s: Severity }) => <span className="badge plain" style={{ background: SEV[s]?.bg, color: SEV[s]?.fg }}>{SEV[s]?.label || s}</span>;
 
-export const AgentIcon = ({ a, size = 42 }: { a: Pick<Agent, "color" | "icon">; size?: number }) => (
-  <span style={{ width: size, height: size, borderRadius: 12, background: a.color, color: "#fff", display: "grid", placeItems: "center", flexShrink: 0 }}>
+export const AgentIcon = ({ a, size = 42 }: { a: Pick<Agent, "icon">; size?: number }) => (
+  <span style={{ width: size, height: size, borderRadius: 12, background: "var(--mint-2)", color: "var(--forest-3)", display: "grid", placeItems: "center", flexShrink: 0 }}>
     <Icon name={a.icon as IconName} size={size * 0.48} />
   </span>
 );
@@ -296,12 +296,12 @@ export default function Agents() {
           <Sweep agents={agents} />
           <div className="grid g3 mt16">
             {agents.map((a) => (
-              <button key={a.id} className="card" onClick={() => setParams({ agent: a.id })} style={{ textAlign: "left", cursor: "pointer", font: "inherit", color: "inherit", display: "flex", flexDirection: "column", gap: 10, ...(a.id === "copilot" ? { gridColumn: "span 3", flexDirection: "row", alignItems: "center", borderColor: "#b9e88f", background: "#f6fff0" } : {}) }}>
+              <button key={a.id} className={`card ${a.id === "copilot" ? "agent-lead" : ""}`} onClick={() => setParams({ agent: a.id })} style={{ textAlign: "left", cursor: "pointer", font: "inherit", color: "inherit", display: "flex", flexDirection: "column", gap: 10, ...(a.id === "copilot" ? { gridColumn: "1 / -1", flexDirection: "row", flexWrap: "wrap", alignItems: "center", borderColor: "#b9e88f", background: "#f6fff0" } : {}) }}>
                 <div className="row" style={{ gap: 12 }}>
                   <AgentIcon a={a} />
                   <div>
                     <h3 style={{ margin: 0 }}>{a.name}</h3>
-                    <div className="row" style={{ gap: 6, marginTop: 2 }}>
+                    <div className="row wrap" style={{ gap: 6, marginTop: 4 }}>
                       <span className="badge plain">{a.role}</span>
                       {a.monitor && <span className="badge plain" style={{ background: "#fff1d6", color: "#8a5a00" }}>auto-monitor</span>}
                       {a.tools.some((t) => t.startsWith("create_")) && <span className="badge plain" style={{ background: "#dcfbc0", color: "#1d6b12" }}>creates drafts</span>}

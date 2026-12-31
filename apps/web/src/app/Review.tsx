@@ -44,7 +44,7 @@ export default function Review() {
             const k = `${i.type}:${i.id}`;
             return (
               <div key={k} className="card row top" style={{ gap: 16 }}>
-                <span style={{ width: 40, height: 40, borderRadius: 12, background: "var(--forest)", color: "var(--lime)", display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={TYPE_ICON[i.type]} /></span>
+                <span className="tile"><Icon name={TYPE_ICON[i.type]} /></span>
                 <div className="grow">
                   <div className="row wrap" style={{ gap: 8 }}>
                     <b style={{ fontSize: 15 }}>{i.title}</b>
