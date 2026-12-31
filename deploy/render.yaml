@@ -1,13 +1,12 @@
 # Render Blueprint for Vireo (one Docker web service with a persistent disk).
 # In Render: New > Blueprint, pick this repository, and set the Blueprint path to
-# Vireo_DXP/deploy/render.yaml. Render asks for the values marked sync: false.
+# deploy/render.yaml. Render asks for the values marked sync: false.
 # Then add your domain under the service's Settings > Custom Domains.
 services:
   - type: web
     name: vireo
     runtime: docker
     plan: starter            # a paid plan is needed for a persistent disk
-    rootDir: Vireo_DXP
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/ready

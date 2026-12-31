@@ -22,6 +22,8 @@ export function feedSettings(): FeedSettings {
 }
 type Product = ReturnType<typeof listProducts>[number];
 const linkOf = (p: Product, s: FeedSettings): string => s.address.replaceAll("{sku}", encodeURIComponent(p.sku)).replaceAll("{sku_lower}", encodeURIComponent(p.sku.toLowerCase()));
+/** The product's page in the shop, when the address pattern is filled in under Product Feeds. */
+export const productLink = (sku: string): string | null => { const s = feedSettings(); return s.address ? linkOf({ sku } as Product, s) : null; };
 const imageOf = (p: Product): string => (p.image ? (/^https?:/.test(p.image) ? p.image : `${publicUrl()}${p.image}`) : "");
 
 const shouts = (name: string): boolean => {

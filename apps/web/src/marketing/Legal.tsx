@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Logo } from "../ui.tsx";
+import { Copyright, Logo } from "../ui.tsx";
 import { api } from "../api.ts";
 import "./marketing.css";
 
@@ -40,7 +40,7 @@ function Page({ title, updated, children }: { title: string; updated: string; ch
       </section>
       <footer className="mk-footer" style={{ marginTop: 60 }}>
         <div className="legal">
-          <span>© {new Date().getFullYear()} Vireo</span>
+          <Copyright />
           <span><Link to="/legal/privacy">Privacy</Link> · <Link to="/legal/terms">Terms</Link> · <Link to="/help">Help</Link></span>
         </div>
       </footer>

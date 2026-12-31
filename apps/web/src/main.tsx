@@ -57,6 +57,9 @@ const PriceWatch = lazy(() => import("./app/hub/PriceWatch.tsx"));
 const Social = lazy(() => import("./app/hub/Social.tsx"));
 const Delivery = lazy(() => import("./app/hub/Delivery.tsx"));
 const Returns = lazy(() => import("./app/hub/Returns.tsx"));
+const Carts = lazy(() => import("./app/hub/Carts.tsx"));
+const PublicTracking = lazy(() => import("./marketing/PublicTracking.tsx"));
+const Calculators = lazy(() => import("./marketing/Calculators.tsx"));
 const StoreImport = lazy(() => import("./app/hub/StoreImport.tsx"));
 const PublicForm = lazy(() => import("./marketing/PublicPages.tsx").then((m) => ({ default: m.PublicForm })));
 const PublicReturns = lazy(() => import("./marketing/PublicReturns.tsx"));
@@ -88,6 +91,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/f/:slug" element={<PublicForm />} />
           <Route path="/reviews" element={<PublicReviews />} />
           <Route path="/returns" element={<PublicReturns />} />
+          <Route path="/track" element={<PublicTracking />} />
+          <Route path="/calculators" element={<Calculators />} />
           <Route path="/r/:code" element={<Invitation />} />
           <Route path="/showcase" element={<ShowcaseRedirect />} />
           <Route path="/app" element={<Layout />}>
@@ -98,7 +103,7 @@ createRoot(document.getElementById("root")!).render(
             <Route element={<Guard module="marketing" />}><Route path="growth" element={<GrowthPlan />} /><Route path="links" element={<Links />} /><Route path="reviews" element={<Reviews />} /><Route path="social" element={<Social />} /><Route path="ad-returns" element={<AdReturns />} /><Route path="price-watch" element={<PriceWatch />} /></Route>
             <Route element={<Guard module="planner" />}><Route path="planner" element={<Planner />} /></Route>
             <Route element={<Guard module="assets" />}><Route path="assets" element={<Assets />} /></Route>
-            <Route element={<Guard module="commerce" />}><Route path="commerce" element={<Commerce />} /><Route path="opportunities" element={<Opportunities />} /><Route path="feeds" element={<Feeds />} /><Route element={<Guard module="customers" />}><Route path="delivery" element={<Delivery />} /><Route path="returns" element={<Returns />} /></Route></Route>
+            <Route element={<Guard module="commerce" />}><Route path="commerce" element={<Commerce />} /><Route path="opportunities" element={<Opportunities />} /><Route path="feeds" element={<Feeds />} /><Route element={<Guard module="customers" />}><Route path="delivery" element={<Delivery />} /><Route path="returns" element={<Returns />} /><Route path="carts" element={<Carts />} /></Route></Route>
             <Route element={<Guard module="customers" />}><Route path="customers" element={<Customers />} /><Route path="forms" element={<Forms />} /><Route path="loyalty" element={<Loyalty />} /><Route path="company" element={<Company />} /><Route path="company/:metric" element={<CompanyMetric />} /><Route path="lifecycles" element={<Lifecycles />} /><Route path="journeys" element={<Journeys />} /><Route path="journeys/:id" element={<JourneyPage />} /><Route path="email" element={<Email />} /></Route>
             <Route element={<Guard module="warehouse" />}><Route path="warehouse" element={<Warehouse />} /></Route>
             <Route element={<Guard module="experiments" />}>

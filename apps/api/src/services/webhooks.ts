@@ -24,6 +24,8 @@ export const EVENT_TYPES: readonly EventType[] = [
   { id: "journey.email", label: "A journey email is due (your email service can send it)" },
   { id: "journey.step", label: "A journey reached a webhook step" },
   { id: "form.entry", label: "Someone filled in a form or survey" },
+  { id: "order.problem", label: "The courier could not deliver an order (with the phone number)" },
+  { id: "message.entry", label: "Someone signed up in a pop-up or spun the wheel" },
   { id: "return.requested", label: "A customer asked for a return" },
   { id: "return.done", label: "A return is finished (with the store credit code)" },
   { id: "social.due", label: "A social post is due" },

@@ -114,15 +114,25 @@ test("costs, messages and rules", async () => {
   const o = r.open.find((x: Any) => x.ref === "O1");
   assert.equal(o.whatsapp, `https://wa.me/919000000001?text=${encodeURIComponent("Hi Omar, O1 for ₹50?")}`);
   assert.equal((await ask({ total: 50, pincode: "560 034" })).cod, "prepaid");
-  assert.deepEqual(await ask({ total: 501, pincode: "700001" }), { cod: "prepaid", message: "Pay online please" });
+  assert.deepEqual(await ask({ total: 501, pincode: "700001" }), { cod: "prepaid", message: "Pay online please", fee: 0, saving: 0, payNow: 0 });
   assert.equal((await ask({ total: 50, pincode: "700001", phone: "+91 91111 11111" })).cod, "prepaid", "refused twice before");
-  assert.deepEqual(await ask({ total: 50, pincode: "400001" }), { cod: "confirm", message: "" });
+  assert.deepEqual(await ask({ total: 50, pincode: "400001" }), { cod: "confirm", message: "", fee: 0, saving: 0, payNow: 0 });
   assert.equal((await ask({ total: 50, pincode: "700001" })).cod, "allow");
   await ask({ pincode: "700001" }, {}, 400);
   await ask({ total: 5 }, { "x-vireo-key": "wrong" }, 401);
   await call("PUT", "/delivery", { rules: { on: false } });
   assert.equal((await ask({ total: 5000, pincode: "560034" })).cod, "allow", "rules off: nobody is stopped");
   assert.equal((await call("GET", "/delivery")).setup.rules.pins.length, 2, "the rest of the rules stays");
+});
+
+test("home says which orders and returns wait, only to people who may see them", async () => {
+  const waiting = async (): Promise<string> => (await call("GET", "/growth-plan")).attention.map((a: Any) => a.to).join();
+  await call("PUT", "/delivery", { rules: { confirmAt: 25, prepaidAt: 60 } });
+  assert.ok((await call("GET", "/delivery")).risky > 0);
+  assert.match(await waiting(), /\/app\/delivery/);
+  setSetting("access.modules_off", '["customers"]');
+  assert.doesNotMatch(await waiting(), /delivery|returns/);
+  setSetting("access.modules_off", "[]");
 });
 
 test("confirm and cancel only while the order is still here", async () => {

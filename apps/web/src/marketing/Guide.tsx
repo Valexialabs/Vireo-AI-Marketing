@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { Icon, Logo } from "../ui.tsx";
+import { Copyright, Icon, Logo } from "../ui.tsx";
 import "./marketing.css";
 
 const MAP = [
@@ -14,13 +14,16 @@ const MAP = [
   ["Reviews", "Reviews", "/app/reviews", "Your own review page, a check before publishing, answers, star ratings for your website, and what customers talk about."],
   ["Loyalty & referrals", "Loyalty & Referrals", "/app/loyalty", "Points for orders, levels, rewards, and personal invitation links with a gift for both friends."],
   ["Competitor prices", "Price Watch", "/app/price-watch", "Reads the price on competitor pages once a day and compares it with yours."],
-  ["Cash on delivery (COD) and RTO", "Delivery Risk", "/app/delivery", "What comes back by postcode, courier and product, what it costs, a chance for each open order, WhatsApp confirmation, and rules your checkout can ask."],
-  ["Returns & exchanges", "Returns", "/app/returns", "A page where customers ask for an exchange, store credit with a bonus, or a refund. Time limit, automatic approval, reasons."],
+  ["Cash on delivery (COD) and RTO", "Delivery Risk", "/app/delivery", "What comes back by postcode, courier and product, what it costs, a chance for each open order, WhatsApp confirmation, and rules your checkout can ask: a price for cash, a discount for paying online, or a part now."],
+  ["Parcels & order tracking", "Delivery Risk", "/app/delivery", "Failed and late parcels with a message ready, the best courier per area, an expected delivery date for your shop, and a page where customers follow their order."],
+  ["Left carts", "Left Carts", "/app/carts", "Who left what in the cart, with a WhatsApp or email reminder, and how many bought afterwards. Only people who gave permission."],
+  ["Shop calculators", "Free calculators", "/calculators", "Returned parcels, shipping, GST, discount, customer value and a WhatsApp link. Open to everyone."],
+  ["Returns & exchanges", "Returns", "/app/returns", "A page where customers ask for an exchange, store credit with a bonus, or a refund. Time limit, automatic approval, reasons, a fee only for refunds, and products that can't go back."],
   ["Moving from another shop", "Move In", "/app/store-import", "Products, customers and orders from Shopify, WooCommerce or a spreadsheet, with a preview before saving."],
   ["Web & feature experimentation", "Experiments", "/app/experiments", "A/B, combination (multivariate) and auto-optimizing (bandit) tests, split-URL tests, visual page editor, autopilot that stops losing versions and ends the test, winners shown to everyone, revenue per visitor, results per device or country, results you can check at any time, exclusive groups, traffic allocation, audiences, 95% confidence intervals, sample-size guidance, CSV export, traffic simulator."],
   ["Feature flags & rollouts", "Feature Flags", "/app/flags", "Development and production environments, on/off kill switch, planned rollouts, automatic rollback, owners, list of flags to remove, percentage rollouts, ordered targeting rules, typed variables with per-rule overrides, test-a-user evaluator."],
   ["Personalization", "Personalization", "/app/personalization", "Campaigns that map audiences to content, first match wins, fallback for everyone else, live visitor preview, held-back group to measure the effect."],
-  ["On-site messages", "On-site Messages", "/app/messages", "Pop-ups, bars, sale countdowns, a free delivery meter, cart rewards and social proof. Shown on load, after a delay, on scroll or when leaving, per audience, with a measured effect."],
+  ["On-site messages", "On-site Messages", "/app/messages", "Pop-ups, sign-up forms, a prize wheel, product offers in the cart, bars, sale countdowns, a free delivery meter, cart rewards and social proof. Shown on load, after a delay, on scroll or when leaving, per audience, with a measured effect."],
   ["Product recommendations", "Recommendations", "/app/recommendations", "Six methods: best sellers, rising now, bought together, similar, recently viewed, and picked for the visitor."],
   ["Audiences & segments", "Audiences", "/app/audiences", "Reusable segments built from any visitor attribute with 8 operators and all/any matching."],
   ["Content management (CMS)", "Content", "/app/content", "Page builder with blocks, own content types, translations, brand check, search, drafts, versions and restore, scheduled publishing, public pages at /p/ and a delivery API."],
@@ -300,7 +303,7 @@ export default function Guide() {
 
       <footer className="mk-footer" style={{ marginTop: 60 }}>
         <div className="legal">
-          <span>© {new Date().getFullYear()} Vireo</span>
+          <Copyright />
           <span><Link to="/help">Help centre</Link> · <Link to="/legal/privacy">Privacy</Link> · <Link to="/legal/terms">Terms</Link></span>
         </div>
       </footer>

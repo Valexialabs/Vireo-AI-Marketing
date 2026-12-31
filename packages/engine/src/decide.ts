@@ -165,6 +165,10 @@ export function decideCampaign(campaign: CampaignRow, userId: string, attrs: Att
   return null;
 }
 
+/** What a visitor's browser may know: never the codes, nor the chance of a prize. */
+function publicSettings({ code: _, prizes, ...s }: SiteMessageRow["settings"]): SiteMessageRow["settings"] {
+  return prizes ? { ...s, prizes: prizes.map((p) => ({ text: p.text })) } : s;
+}
 export function publicContent(c: ContentRow): PublicContent {
   return { id: c.id, type: c.type, title: c.title, slug: c.slug, fields: c.fields, version: c.version };
 }
@@ -190,7 +194,7 @@ export function decideAll(userId: string, attrs: Attributes = {}, env: Env = "pr
   for (const m of all<SiteMessageRow>("SELECT * FROM site_messages WHERE status = 'running' ORDER BY id")) {
     if (m.settings.ends_at && Date.parse(m.settings.ends_at) <= Date.now()) continue; // the countdown is over
     const audience = m.audience_id ? audiences.get(m.audience_id) : null;
-    if (matchesAudience(audience, attrs)) messages[m.key] = { kind: m.kind, trigger: m.trigger, settings: m.settings, held: inRollout(userId, `message:${m.key}:holdback`, m.holdback) };
+    if (matchesAudience(audience, attrs)) messages[m.key] = { kind: m.kind, trigger: m.trigger, settings: publicSettings(m.settings), held: inRollout(userId, `message:${m.key}:holdback`, m.holdback) };
   }
   return { userId, env, experiments, flags, personalization, messages };
 }

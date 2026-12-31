@@ -67,6 +67,8 @@ const P = {
   bulb: "M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z",
   thumb: "M7 11v10H3V11zM7 11l4-8a2.5 2.5 0 012.5 2.5V9H19a2 2 0 012 2.3l-1.2 8A2 2 0 0117.8 21H7",
   store: "M4 10v11h16V10M3 10l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM10 21v-6h4v6",
+  truck: "M2 6h12v11H2zM14 10h4l4 4v3h-8M6 20a2 2 0 100-4 2 2 0 000 4zM17 20a2 2 0 100-4 2 2 0 000 4z",
+  back: "M9 14L4 9l5-5M4 9h10a5.500 5.500 0 010 11h-4",
   cycle: "M20 11a8 8 0 00-14.5-3.5L3 10M3 4v6h6M4 13a8 8 0 0014.5 3.5L21 14M21 20v-6h-6",
   building: "M5 21V3h9v18M14 9h5v12M3 21h18M8.5 7h2M8.5 11h2M8.5 15h2",
   bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4",
@@ -353,4 +355,9 @@ export function CiBar({ low, high, point, color = "#145238", range = 0.5 }: { lo
       <div className="dot" style={{ left: pos(point ?? 0), background: c }} />
     </div>
   );
+}
+
+/** The copyright line in every public page footer. */
+export function Copyright() {
+  return <span>© {Math.max(2027, new Date().getFullYear())} Vireo, a product of The Valexia Labs. All rights reserved.</span>;
 }

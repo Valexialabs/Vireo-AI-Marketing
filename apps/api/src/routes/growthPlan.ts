@@ -11,6 +11,8 @@ import { PLAYBOOKS } from "@vireo/core/playbooks";
 import type { Playbook } from "@vireo/core/playbooks";
 import { adReturns } from "./adReturns.ts";
 import { feedCheck } from "./feeds.ts";
+import { leftCarts } from "../services/carts.ts";
+import { deliveryReport } from "../services/delivery.ts";
 import { createForm, nps } from "./forms.ts";
 import { program } from "./loyalty.ts";
 import { stars } from "./reviews.ts";
@@ -63,6 +65,17 @@ function attention(res: Response): Todo[] {
   say(low > 0, "marketing", "now", `${plural(low, "unhappy review has", "unhappy reviews have")} no answer`, "Other customers read how you react.", "/app/reviews");
   say(waiting > 0, "marketing", "soon", `${plural(waiting, "review is", "reviews are")} waiting for a check`, "Publish or hide them.", "/app/reviews");
   say(due > 0, "marketing", "now", `${plural(due, "social post is", "social posts are")} due`, "Place the post, then mark it as posted.", "/app/social");
+  // Orders and returns carry names, so they need both areas.
+  if (can(res, "customers") && can(res, "commerce")) {
+    const asked = n("return_requests WHERE status = 'requested'");
+    say(asked > 0, "commerce", "now", `${plural(asked, "customer wants", "customers want")} to return an order`, "Approve or decline, so they know what to do.", "/app/returns");
+    const stuck = n("shop_orders WHERE status = 'shipped'") ? deliveryReport(30).parcelCount : 0;
+    say(stuck > 0, "commerce", "now", `${plural(stuck, "parcel needs", "parcels need")} your help`, "The courier could not hand them over, or they are late. A quick message saves most of them.", "/app/delivery");
+    const carts = leftCarts().list.filter((c) => !c.contacted).length;
+    say(carts > 0, "commerce", "soon", `${plural(carts, "customer", "customers")} left a full cart`, "Send a friendly reminder on WhatsApp or by email.", "/app/carts");
+    const risky = n("shop_orders WHERE status = 'open' AND payment = 'cod' AND confirmed = 0") ? deliveryReport(30).risky : 0;
+    say(risky > 0, "commerce", "now", `${plural(risky, "cash-on-delivery order", "cash-on-delivery orders")} to check before sending`, "Ask the customer first. A parcel that comes back costs you twice.", "/app/delivery");
+  }
   const out0 = n("products WHERE active = 1 AND stock = 0");
   say(out0 > 0, "commerce", "soon", `${plural(out0, "product is", "products are")} out of stock but still for sale`, "Order more, or take them off the shop.", "/app/commerce");
   const feed = feedCheck(), stopped = feed.rows.filter((x) => !x.ok).length;

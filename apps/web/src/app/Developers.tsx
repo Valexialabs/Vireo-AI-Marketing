@@ -74,7 +74,18 @@ export default function Developers() {
     // Checkout: may this order be paid on delivery? "allow", "confirm" or "prepaid"
     vireo.checkCod({ total: 42.5, pincode: "110001", phone: "9876543210" }).then(function (a) {
       codOption.hidden = a.cod === "prepaid";
+      // a.fee: price for cash. a.saving: discount for paying online. a.payNow: with "prepaid", this part now is enough
     });
+
+    // When does it arrive? { from, to } or null
+    vireo.deliveryDate("110001").then(function (d) { if (d) dateText.textContent = "Arrives by " + d.to; });
+
+    // Left carts: what goes in, and who is ordering (only with their permission)
+    addButton.onclick = function () { vireo.track("add_to_cart", { sku: "MUG-S4" }); };
+    vireo.setContact({ name: "Asha", email: "asha@example.com", phone: "919876543210", consent: true });
+
+    // "Add" in a pop-up with products
+    document.addEventListener("vireo:add", function (e) { e.preventDefault(); cart.add(e.detail.sku); });
   });
 </script>`;
   const curl = `curl -X POST ${origin}/api/sdk/decide \\

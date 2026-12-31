@@ -22,7 +22,7 @@ export const SECTIONS: Section[] = [
   { sec: "Convert", goal: "Turn visitors into customers", tools: [
     { to: "/app/experiments", icon: "flask", label: "Experiments", text: "Test two versions and keep the one that sells.", module: "experiments" },
     { to: "/app/personalization", icon: "target", label: "Personalization", text: "Show each group its own content.", module: "personalization" },
-    { to: "/app/messages", icon: "chat", label: "On-site Messages", text: "Pop-ups and bars at the right moment.", module: "personalization" },
+    { to: "/app/messages", icon: "chat", label: "On-site Messages", text: "Pop-ups, a prize wheel, cart offers and bars.", module: "personalization" },
     { to: "/app/recommendations", icon: "thumb", label: "Recommendations", text: "Products each visitor is likely to want.", module: "personalization" },
     { to: "/app/audiences", icon: "users", label: "Audiences", text: "Groups of visitors you can reuse everywhere.", module: "audiences" },
     { to: "/app/flags", icon: "flag", label: "Feature Flags", text: "Switch features on for some people first.", module: "flags" },
@@ -32,16 +32,19 @@ export const SECTIONS: Section[] = [
     { to: "/app/content", icon: "doc", label: "Content", text: "Build pages from blocks and publish them.", module: "content" },
     { to: "/app/assets", icon: "image", label: "Assets", text: "One library for pictures, videos and files.", module: "assets" },
   ] },
-  { sec: "Sell", goal: "Sell more and bring people back", tools: [
+  { sec: "Sell", goal: "Sell, deliver and take back", tools: [
     { to: "/app/commerce", icon: "cart", label: "Commerce", text: "Products, orders, quotes and promotions.", module: "commerce" },
-    { to: "/app/delivery", icon: "store", label: "Delivery Risk", text: "Cash-on-delivery orders that may come back.", module: "commerce", and: "customers" },
-    { to: "/app/returns", icon: "cycle", label: "Returns", text: "Exchanges and store credit instead of refunds.", module: "commerce", and: "customers" },
+    { to: "/app/delivery", icon: "truck", label: "Delivery Risk", text: "Orders that may come back, late parcels and tracking.", module: "commerce", and: "customers" },
+    { to: "/app/carts", icon: "clock", label: "Left Carts", text: "Remind people who did not finish their order.", module: "commerce", and: "customers" },
+    { to: "/app/returns", icon: "back", label: "Returns", text: "Exchanges and store credit instead of refunds.", module: "commerce", and: "customers" },
+    { to: "/app/price-watch", icon: "eye", label: "Price Watch", text: "What competitors charge, checked every day.", module: "marketing" },
+    { to: "/app/opportunities", icon: "bulb", label: "Product Opportunities", text: "Products people look at but don't buy.", module: "commerce" },
+  ] },
+  { sec: "Keep", goal: "Bring customers back", tools: [
     { to: "/app/email", icon: "mail", label: "Email Campaigns", text: "Choose who gets it and test two subject lines.", module: "customers" },
     { to: "/app/journeys", icon: "route", label: "Journeys", text: "A series of messages that stops when they buy.", module: "customers" },
     { to: "/app/reviews", icon: "star", label: "Reviews", text: "Collect, answer and show what customers say.", module: "marketing" },
     { to: "/app/loyalty", icon: "gift", label: "Loyalty & Referrals", text: "Points for orders and for bringing friends.", module: "customers" },
-    { to: "/app/price-watch", icon: "eye", label: "Price Watch", text: "What competitors charge, checked every day.", module: "marketing" },
-    { to: "/app/opportunities", icon: "bulb", label: "Product Opportunities", text: "Products people look at but don't buy.", module: "commerce" },
   ] },
   { sec: "Understand", goal: "Know what works", tools: [
     { to: "/app/company", icon: "building", label: "Company Overview", text: "Key numbers against the month before.", module: "customers" },

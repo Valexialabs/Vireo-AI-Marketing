@@ -124,6 +124,7 @@ test("company overview: orders belong to the campaign that brought the visit", a
   const user = "from_ad";
   await ok("POST", "/sdk/track", { userId: user, event: "pageview", attributes: { utm_campaign: "spring", utm_medium: "cpc", utm_source: "google" } });
   await ok("POST", "/sdk/track", { userId: user, event: "purchase", value: 70 });
+  await new Promise((r) => setTimeout(r, 5)); // the report leaves out this very millisecond
   const m = await ok("GET", "/company/newBuyers");
   const line = m.campaigns.find((c: { campaign: string }) => c.campaign === "spring");
   assert.deepEqual([line.source, line.medium, line.now.customers, line.now.revenue, line.now.orders], ["google", "cpc", 1, 70, 1]);

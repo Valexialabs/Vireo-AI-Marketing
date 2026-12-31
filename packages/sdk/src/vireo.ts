@@ -10,6 +10,9 @@
  *   vireo.recommend("for_you")
  *   vireo.setCart(42.5)   // the cart total, for the free delivery and rewards bars
  *   await vireo.checkCod({ total: 42.5, pincode: "110001", phone })   // may they pay on delivery?
+ *   await vireo.deliveryDate("110001")   // { from: "2026-03-02", to: "2026-03-05" } or null
+ *   vireo.setContact({ email, phone, consent: true })   // who is ordering, for left carts
+ *   document.addEventListener("vireo:add", (e) => { e.preventDefault(); cart.add(e.detail.sku); })   // offers in a pop-up
  * Or without writing any code (page edits, messages and page views work by themselves):
  *   <script src="https://your-vireo-host/sdk/vireo.js" data-key="vk_..." data-anti-flicker></script>
  */
@@ -48,7 +51,7 @@ interface VireoChange {
 interface VireoMessage {
   kind: "popup" | "bar" | "social_proof";
   trigger: "load" | "delay" | "scroll" | "exit";
-  settings: { headline: string; body: string; button: string; url: string; delay: number; every_days: number; position?: "middle" | "side"; widget?: "countdown" | "shipping" | "rewards"; steps?: { at: number; text: string }[]; ends_at?: string; goal?: number; currency?: string };
+  settings: { headline: string; body: string; button: string; url: string; delay: number; every_days: number; position?: "middle" | "side"; widget?: "countdown" | "shipping" | "rewards" | "signup" | "spin" | "products"; steps?: { at: number; text: string }[]; ends_at?: string; goal?: number; currency?: string; ask?: "email" | "phone" | "both"; agree?: string; prizes?: { text: string }[]; pick?: "together" | "similar" | "for_you" | "popular"; count?: number; after_cart?: boolean };
   held: boolean;
 }
 interface VireoProduct {
@@ -59,6 +62,8 @@ interface VireoProduct {
   price: number;
   inStock: boolean;
   image: string | null;
+  /** The product's page, when its address is filled in under Product Feeds. */
+  url?: string | null;
 }
 /** True counts from your own visitors; stock is null without a product. */
 interface VireoProof {
@@ -117,6 +122,10 @@ interface VireoClient {
   setCart(total: number): void;
   /** May this order be paid on delivery? When Vireo can't be reached the answer is "allow", so checkout never stops. */
   checkCod(order: { total: number; pincode?: string; phone?: string; email?: string }): Promise<VireoCodAnswer>;
+  /** When an order placed now arrives at this postcode, learned from past deliveries. Null: too few to say. */
+  deliveryDate(pincode?: string): Promise<{ from: string; to: string } | null>;
+  /** Who is ordering. With consent: true Vireo may remind them of a cart they leave behind. */
+  setContact(contact: { name?: string; email?: string; phone?: string; consent?: boolean }): Promise<void>;
 }
 
 interface VireoCodAnswer {
@@ -124,6 +133,12 @@ interface VireoCodAnswer {
   cod: "allow" | "confirm" | "prepaid";
   /** What to tell the customer when they have to pay online. */
   message: string;
+  /** Your price for paying on delivery, to add to the total. */
+  fee: number;
+  /** What the customer saves by paying online now. */
+  saving: number;
+  /** With "prepaid": paying this much now is enough, the rest on delivery. 0: everything online. */
+  payNow: number;
 }
 
 interface VireoTrackOptions {
@@ -185,7 +200,7 @@ interface Window {
     for (const k of Object.keys(query)) if (query[k] !== undefined) q.set(k, String(query[k]));
     const r = await fetch(`${cfg.host}/api/sdk/${path}?${q}`, { headers: { "x-vireo-key": cfg.sdkKey } });
     const data = (await r.json()) as T & { error?: string };
-    if (!r.ok) throw new Error(data.error || "Vireo request failed");
+    if (!r.ok) throw new Error((data && data.error) || "Vireo request failed");
     return data;
   }
 
@@ -400,7 +415,144 @@ interface Window {
     return () => undefined;
   }
 
-  function draw(m: VireoMessage, body: string, onClick: () => void): void {
+  // ---------------------------------------------------------------- sign-ups, the wheel and product offers
+  interface SignUp { thanks: string; code: string | null; prize: string | null; index: number | null }
+  const FIELD = "display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:11px 12px;border:1px solid #9fb0a4;border-radius:8px;background:#fff;color:#12241c;font:16px system-ui,sans-serif;";
+  const SLICES = ["#145238", "#e4f3d3", "#2f7a55", "#ffffff"];
+  /** The wheel. Returns a function that turns it until this prize is at the top. */
+  function wheel(prizes: { text: string }[], box: HTMLElement): (index: number) => Promise<void> {
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (tag: string, attrs: Record<string, string | number>, text = "") => {
+      const node = document.createElementNS(NS, tag);
+      for (const k of Object.keys(attrs)) node.setAttribute(k, String(attrs[k]));
+      if (text) node.textContent = text;
+      return node;
+    };
+    const svg = make("svg", { viewBox: "-104 -112 208 216", width: 240, height: 249, role: "img", "aria-label": `A wheel with ${prizes.length} prizes: ${prizes.map((p) => p.text).join(", ")}` });
+    svg.setAttribute("style", "display:block;margin:4px auto 14px;max-width:100%;");
+    const disc = make("g", {}) as SVGGElement;
+    const turn = 360 / prizes.length;
+    const point = (deg: number) => `${(100 * Math.sin((deg * Math.PI) / 180)).toFixed(2)} ${(-100 * Math.cos((deg * Math.PI) / 180)).toFixed(2)}`;
+    disc.append(make("circle", { r: 102, fill: "#145238" }));
+    prizes.forEach((p, i) => {
+      // An odd number of slices would put two dark ones side by side.
+      const color = prizes.length % 2 && i === prizes.length - 1 ? "#9bd14b" : SLICES[i % 4];
+      disc.append(make("path", { d: `M0 0L${point(i * turn - turn / 2)}A100 100 0 ${turn > 180 ? 1 : 0} 1 ${point(i * turn + turn / 2)}Z`, fill: color, stroke: "#145238", "stroke-width": 1 }));
+      const label = p.text.length > 16 ? p.text.slice(0, 15) + "\u2026" : p.text;
+      disc.append(make("text", { transform: `rotate(${i * turn - 90}) translate(84 0)`, "text-anchor": "end", "dominant-baseline": "central", "font-size": label.length > 11 ? 8.5 : 11.5, "font-weight": 600, "font-family": "system-ui,sans-serif", fill: color === "#145238" || color === "#2f7a55" ? "#fff" : "#12241c" }, label));
+    });
+    disc.append(make("circle", { r: 10, fill: "#fff", stroke: "#145238", "stroke-width": 3 }));
+    svg.append(disc, make("path", { d: "M-9 -111L9 -111L0 -90Z", fill: "#c4343a", stroke: "#fff", "stroke-width": 1.5 }));
+    box.append(svg);
+    return (index) =>
+      new Promise((done) => {
+        const still = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        disc.style.cssText = `transform:rotate(0deg);transition:${still ? "none" : "transform 3.6s cubic-bezier(.15,.75,.2,1)"};`;
+        void svg.getBoundingClientRect(); // start from here
+        disc.style.transform = `rotate(${(still ? 0 : 1800) - index * turn}deg)`;
+        setTimeout(done, still ? 0 : 3700);
+      });
+  }
+  /** Asks for an email address, a phone number, or first one and then the other. */
+  function signUp(client: Client, key: string, m: VireoMessage, box: HTMLElement, onDone: () => void): void {
+    const s = m.settings;
+    const spin = s.widget === "spin" ? wheel(s.prizes || [], box) : null;
+    const form = el("form", "margin:0;");
+    const problem = el("div", "color:#a3231f;font-size:14px;margin:0 0 10px;");
+    problem.setAttribute("role", "alert");
+    const field = (label: string, type: string, complete: AutoFill) => {
+      const wrap = el("label", "display:block;font-size:14px;font-weight:600;", label);
+      const input = el("input", FIELD);
+      input.type = type;
+      input.required = true;
+      input.autocomplete = complete;
+      wrap.append(input);
+      return { wrap, input };
+    };
+    const email = field("Your email address", "email", "email");
+    const phone = field("Your phone number", "tel", "tel");
+    const agree = el("label", "display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 14px;");
+    const tick = el("input", "margin:3px 0 0;flex:none;");
+    tick.type = "checkbox";
+    agree.append(tick, el("span", "", s.agree || ""));
+    const go = el("button", BUTTON + "width:100%;", s.button || (spin ? "Spin the wheel" : "Sign me up"));
+    go.type = "submit";
+    let step = s.ask === "phone" ? 2 : 1;
+    const last = () => step === 2 || s.ask !== "both";
+    const show = () => {
+      form.replaceChildren(...(step === 1 ? [email.wrap] : [phone.wrap]), ...(last() ? [agree] : []), problem, go);
+      go.textContent = last() ? s.button || (spin ? "Spin the wheel" : "Sign me up") : "Next";
+    };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      problem.textContent = "";
+      if (!last()) {
+        step = 2;
+        show();
+        return phone.input.focus();
+      }
+      go.disabled = true;
+      go.style.opacity = ".6";
+      post<SignUp>(client.opts.host, "/api/sdk/signup", client.opts.sdkKey, { userId: client.opts.userId, message: key, email: email.input.value, phone: phone.input.value, consent: tick.checked })
+        .then(async (r) => {
+          onDone();
+          form.style.display = "none";
+          if (spin && r.index !== null) await spin(r.index);
+          const out = el("div", "text-align:center;");
+          out.setAttribute("role", "status");
+          if (r.prize) out.append(el("b", "display:block;font-size:20px;margin-bottom:4px;", r.prize));
+          out.append(el("div", "", r.thanks));
+          if (r.code) {
+            const code = r.code;
+            out.append(el("div", "margin:14px 0 10px;padding:12px;border:2px dashed #145238;border-radius:10px;font-size:22px;font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere;", code));
+            const copy = el("button", BUTTON, "Copy code");
+            copy.addEventListener("click", () => void global.navigator.clipboard?.writeText(code).then(() => (copy.textContent = "Copied"), () => undefined));
+            out.append(copy);
+          }
+          form.replaceWith(out);
+        })
+        .catch((x: Error) => {
+          problem.textContent = x.message;
+          if (/email/i.test(x.message) && s.ask === "both") step = 1;
+          show();
+          go.disabled = false;
+          go.style.opacity = "1";
+        });
+    });
+    show();
+    box.append(form);
+  }
+  /** Products with a button each. The website puts them in its cart; if it doesn't, the button opens the product's page. */
+  function offerProducts(m: VireoMessage, list: VireoProduct[], box: HTMLElement, onAdd: (sku: string) => void): void {
+    for (const p of list) {
+      const row = el("div", "display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3eae0;");
+      if (p.image) {
+        const img = el("img", "width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;");
+        img.src = /^https?:/i.test(p.image) ? p.image : (current ? current.opts.host : "") + p.image;
+        img.alt = "";
+        row.append(img);
+      }
+      const text = el("div", "flex:1;min-width:0;font-size:14px;");
+      text.append(el("b", "display:block;", p.name), el("span", "", (m.settings.currency || "$") + (p.price % 1 ? p.price.toFixed(2) : String(p.price))));
+      const add = el("button", BUTTON + "padding:9px 14px;font-size:14px;flex:none;", "Add");
+      add.setAttribute("aria-label", `Add ${p.name}`);
+      add.addEventListener("click", () => {
+        onAdd(p.sku);
+        const taken = !document.dispatchEvent(new CustomEvent("vireo:add", { cancelable: true, detail: { sku: p.sku, name: p.name, price: p.price, quantity: 1 } }));
+        if (!taken && p.url && /^https?:/i.test(p.url)) return global.location.assign(p.url);
+        add.textContent = taken ? "Added \u2713" : "Not available";
+        add.disabled = true;
+        add.style.opacity = ".7";
+      });
+      row.append(text, add);
+      box.append(row);
+    }
+  }
+  /** The last product put in the cart, and who waits for that. */
+  let lastAdded: string | undefined;
+  const addWatchers = new Set<() => void>();
+
+  function draw(m: VireoMessage, body: string, onClick: () => void, fill?: (box: HTMLElement) => void): void {
     const opener = document.activeElement as HTMLElement | null;
     const host = el("div", "all:initial;");
     const root = host.attachShadow({ mode: "open" });
@@ -433,8 +585,9 @@ interface Window {
       box.append(h);
       if (popup) box.setAttribute("aria-labelledby", "t");
     }
-    if (body && !m.settings.widget) box.append(el("div", popup || side ? `margin:0 0 ${side ? 14 : 20}px;white-space:pre-line;` : "", body));
-    if (m.settings.button) {
+    if (body && (popup || side || !m.settings.widget)) box.append(el("div", popup || side ? `margin:0 0 ${side ? 14 : 20}px;white-space:pre-line;` : "", body));
+    if (fill) fill(box);
+    if (m.settings.button && !(m.settings.widget === "signup" || m.settings.widget === "spin")) {
       const url = /^(https?:\/\/|\/(?!\/)|#)/i.test(m.settings.url) ? m.settings.url : "";
       const b = url ? el("a", BUTTON, m.settings.button) : el("button", BUTTON, m.settings.button);
       if (b instanceof HTMLAnchorElement) b.href = url;
@@ -453,7 +606,7 @@ interface Window {
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       if (e.key !== "Tab" || !popup) return;
-      const stops = Array.from(box.querySelectorAll<HTMLElement>("a,button"));
+      const stops = Array.from(box.querySelectorAll<HTMLElement>("a,button:not(:disabled),input")).filter((n) => n.offsetParent !== null || n === x);
       const at = stops.indexOf(root.activeElement as HTMLElement);
       e.preventDefault();
       stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
@@ -475,6 +628,13 @@ interface Window {
 
   function whenDue(m: VireoMessage, show: () => void): void {
     const root = document.documentElement;
+    if (m.settings.after_cart) {
+      const once = () => {
+        addWatchers.delete(once);
+        show();
+      };
+      return void addWatchers.add(once);
+    }
     if (m.trigger === "load") return show();
     if (m.trigger === "delay") return void setTimeout(show, m.settings.delay * 1000);
     const [event, target, due]: [string, EventTarget, (e: Event) => boolean] =
@@ -497,6 +657,7 @@ interface Window {
       try {
         const last = Number(global.localStorage.getItem(store) || 0);
         if (last && Date.now() - last < m.settings.every_days * 86400000) continue;
+        if (global.localStorage.getItem(store + "_done")) continue; // they signed up here before
       } catch {
         /* no storage: show it */
       }
@@ -514,6 +675,12 @@ interface Window {
           });
           if (!enough) return;
         }
+        let products: VireoProduct[] = [];
+        if (m.settings.widget === "products") {
+          const from = lastAdded || sku;
+          products = (await client.recommend(m.settings.pick || "together", { sku: from, limit: (m.settings.count || 2) + 1 }).catch(() => [])).filter((p) => p.inStock && p.sku !== from).slice(0, m.settings.count || 2);
+          if (!products.length) return; // nothing to offer, so nothing to show
+        }
         try {
           global.localStorage.setItem(store, String(Date.now()));
         } catch {
@@ -522,7 +689,17 @@ interface Window {
         // The holdback group is counted at the same moment, so both groups are alike.
         if (m.held) return send("message_held");
         send("message_shown");
-        draw(m, body, () => send("message_click"));
+        const w = m.settings.widget;
+        const fill = w === "products" ? (box: HTMLElement) => offerProducts(m, products, box, (sku) => void client.track("message_click", { sku, properties: { message: key } }).catch(() => undefined))
+          : w === "signup" || w === "spin" ? (box: HTMLElement) => signUp(client, key, m, box, () => {
+            send("message_click");
+            try {
+              global.localStorage.setItem(store + "_done", "1");
+            } catch {
+              /* ignore */
+            }
+          }) : undefined;
+        draw(m, body, () => send("message_click"), fill);
       });
     }
   }
@@ -664,10 +841,20 @@ interface Window {
       setCart(Number(total));
     }
     checkCod(order: { total: number; pincode?: string; phone?: string; email?: string }): Promise<VireoCodAnswer> {
-      return post<VireoCodAnswer>(this.opts.host, "/api/sdk/cod", this.opts.sdkKey, order).catch(() => ({ cod: "allow" as const, message: "" }));
+      return post<VireoCodAnswer>(this.opts.host, "/api/sdk/cod", this.opts.sdkKey, order).catch(() => ({ cod: "allow" as const, message: "", fee: 0, saving: 0, payNow: 0 }));
+    }
+    deliveryDate(pincode?: string): Promise<{ from: string; to: string } | null> {
+      return read<{ from: string; to: string } | null>(this.opts, "delivery-date", { pincode }).catch(() => null);
+    }
+    setContact(contact: { name?: string; email?: string; phone?: string; consent?: boolean }): Promise<void> {
+      return post<unknown>(this.opts.host, "/api/sdk/contact", this.opts.sdkKey, { ...contact, userId: this.opts.userId }).then(() => undefined, () => undefined);
     }
     track(eventName: string, options: VireoTrackOptions = {}): Promise<VireoTrackResult> {
       if (EDITING) return Promise.resolve({ ok: true, attributed: [] }); // editing is not a visit
+      if (eventName === "add_to_cart") {
+        lastAdded = options.sku;
+        Array.from(addWatchers).forEach((f) => f());
+      }
       return post<VireoTrackResult>(this.opts.host, "/api/sdk/track", this.opts.sdkKey, {
         userId: this.opts.userId,
         event: eventName,

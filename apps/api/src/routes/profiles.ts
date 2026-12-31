@@ -172,6 +172,9 @@ router.delete(
     // Their orders stay in the delivery numbers, without saying whose they were.
     run("UPDATE return_requests SET note = '' WHERE order_id IN (SELECT id FROM shop_orders WHERE email = ?)", p.email);
     run("UPDATE shop_orders SET name = '', email = '', phone = '' WHERE email = ?", p.email);
+    run("DELETE FROM message_entries WHERE email = ?", p.email);
+    run("DELETE FROM visitor_contacts WHERE email = ?", p.email);
+    run("DELETE FROM cart_followups WHERE who = ?", `p${p.id}`);
     run("DELETE FROM profiles WHERE id = ?", p.id);
     logActivity("customer", `Customer profile #${p.id} deleted`);
     res.status(204).end();

@@ -4,9 +4,10 @@ import { all, count, get, getSetting, logActivity, run, setSetting, tx } from "@
 import type { ReturnRow, ShopLine, ShopOrderRow } from "@vireo/db";
 import { HttpError, bad, idParam, notFound, wrap } from "../lib/http.ts";
 import type { Body } from "../lib/http.ts";
-import { cents } from "../services/commerce.ts";
+import { recommend } from "@vireo/engine";
+import { cents, storefront } from "../services/commerce.ts";
 import { randomToken } from "../services/crypto.ts";
-import { amountText, cleanRef, deliverySetup, samePhone } from "../services/delivery.ts";
+import { amountText, deliverySetup, theirOrder as theirs } from "../services/delivery.ts";
 import { publicUrl } from "../services/journeys.ts";
 import { isModuleOn } from "../services/permissions.ts";
 import { emit } from "../services/webhooks.ts";
@@ -17,8 +18,8 @@ export const router = express.Router();
 type Wants = ReturnRow["wants"];
 const WANTS: readonly Wants[] = ["exchange", "credit", "refund"];
 const LABEL: Record<Wants, string> = { exchange: "an exchange", credit: "store credit", refund: "a refund" };
-interface Policy { on: boolean; days: number; wants: Wants[]; bonus: number; autoUpTo: number; reasons: string[]; intro: string }
-const DEFAULT: Policy = { on: false, days: 14, wants: [...WANTS], bonus: 10, autoUpTo: 0, reasons: ["Too small", "Too big", "Not as described", "Damaged", "Wrong product", "Changed my mind"], intro: "" };
+interface Policy { on: boolean; days: number; wants: Wants[]; bonus: number; autoUpTo: number; /** Taken off a refund, never off an exchange or store credit. */ fee: number; /** Products that can't go back: a word or name from the title. */ never: string[]; reasons: string[]; intro: string }
+const DEFAULT: Policy = { on: false, days: 14, wants: [...WANTS], bonus: 10, autoUpTo: 0, fee: 0, never: [], reasons: ["Too small", "Too big", "Not as described", "Damaged", "Wrong product", "Changed my mind"], intro: "" };
 function policy(): Policy {
   try {
     return { ...DEFAULT, ...(JSON.parse(getSetting("returns") ?? "{}") as Partial<Policy>) };
@@ -33,7 +34,7 @@ function cleanPolicy(b: Body): Policy {
   if (!wants.length) throw bad("Offer at least one of exchange, store credit or refund");
   const reasons = [...new Set((Array.isArray(p.reasons) ? p.reasons : String(p.reasons).split("\n")).map((r: unknown) => String(r).trim().slice(0, 80)).filter(Boolean))].slice(0, 15) as string[];
   if (!reasons.length) throw bad("Write at least one reason");
-  return { on: p.on === true, days: Math.round(n(p.days, "The number of days", 1, 365)), wants, bonus: n(p.bonus, "The bonus", 0, 100), autoUpTo: n(p.autoUpTo, "The amount", 0, 10_000_000), reasons, intro: String(p.intro ?? "").trim().slice(0, 600) };
+  return { on: p.on === true, days: Math.round(n(p.days, "The number of days", 1, 365)), wants, bonus: n(p.bonus, "The bonus", 0, 100), autoUpTo: n(p.autoUpTo, "The amount", 0, 10_000_000), fee: n(p.fee || 0, "The return fee", 0, 1_000_000), never: [...new Set((Array.isArray(p.never) ? p.never : String(p.never).split("\n")).map((x: unknown) => String(x).trim().slice(0, 160)).filter(Boolean))].slice(0, 200) as string[], reasons, intro: String(p.intro ?? "").trim().slice(0, 600) };
 }
 
 // ------------------------------------------------------------------ for the team
@@ -75,29 +76,29 @@ router.post("/returns/:id/status", wrap((req, res) => {
     return get<Listed>(`${LIST} WHERE r.id = ?`, r.id)!;
   });
   logActivity("commerce", `Return for order ${done.ref} ${to}`);
-  if (to === "done") void emit("return.done", `Return for order ${done.ref} finished: ${LABEL[done.wants]}`, { order: done.ref, email: done.email, wants: done.wants, amount: done.amount, code: done.code || null });
+  if (to === "done") void emit("return.done", `Return for order ${done.ref} finished: ${LABEL[done.wants]}`, { order: done.ref, email: done.email, wants: done.wants, amount: done.amount, fee: done.fee, code: done.code || null });
   res.json(done);
 }));
 
 // ------------------------------------------------------------------ the customer's page
+export const returnsOpen = (): boolean => policy().on && isModuleOn("commerce") && isModuleOn("customers");
 function open(): Policy {
-  const p = policy();
-  if (!p.on || !isModuleOn("commerce") || !isModuleOn("customers")) throw notFound("This page");
-  return p;
+  if (!returnsOpen()) throw notFound("This page");
+  return policy();
+}
+const stays = (l: ShopLine, p: Policy): boolean => p.never.some((w) => l.name.toLowerCase().includes(w.toLowerCase()));
+/** What they could take instead: other products from the same category. */
+function ideas(o: ShopOrderRow): string[] {
+  const shop = storefront();
+  const own = o.lines.map((l) => l.name.toLowerCase());
+  const sku = shop.find((p) => own.includes(p.name.toLowerCase()))?.sku;
+  return sku ? recommend("similar", { sku, limit: 6 }).flatMap((r) => shop.find((p) => p.sku === r.sku)?.name ?? []).filter((n) => !own.includes(n.toLowerCase())).slice(0, 4) : [];
 }
 router.get("/public/returns", wrap((req, res) => {
-  const { days, wants, bonus, reasons, intro } = open();
-  res.json({ look: pageLook(), currency: deliverySetup().currency, days, wants, bonus, reasons, intro });
+  const { days, wants, bonus, fee, reasons, intro } = open();
+  res.json({ look: pageLook(), currency: deliverySetup().currency, days, wants, bonus, fee, reasons, intro });
 }));
 
-/** The order, when the number belongs with this email or phone. One answer for every mistake, so nobody can fish for orders. */
-function theirs(b: Body): ShopOrderRow {
-  const contact = String(b.contact ?? "").trim().toLowerCase();
-  const o = get<ShopOrderRow>("SELECT * FROM shop_orders WHERE ref = ?", cleanRef(b.order));
-  const phone = contact.includes("@") ? "" : samePhone(contact);
-  if (!o || !((contact.includes("@") && o.email.toLowerCase() === contact) || (phone && samePhone(o.phone) === phone))) throw new HttpError(404, "We can't find this order. Check the number, and use the email address or phone number you ordered with.");
-  return o;
-}
 /** Without products in the file, the whole order goes back as one. */
 const linesOf = (o: ShopOrderRow): ShopLine[] => (o.lines.length ? o.lines : [{ name: `Order ${o.ref}`, quantity: 1, price: o.total }]);
 function eligible(o: ShopOrderRow, p: Policy): void {
@@ -121,7 +122,8 @@ router.post("/public/returns/find", publicSends, wrap((req, res) => {
   const r = existing(o);
   if (r) return res.json({ order: o.ref, status: r.status, wants: r.wants });
   eligible(o, p);
-  res.json({ order: o.ref, status: null, items: linesOf(o).map((l) => ({ name: l.name, quantity: l.quantity, each: worth(o, [{ ...l, quantity: 1 }]) })) });
+  if (linesOf(o).every((l) => stays(l, p))) throw new HttpError(409, "The products in this order can't be sent back.");
+  res.json({ order: o.ref, status: null, ideas: p.wants.includes("exchange") ? ideas(o) : [], items: linesOf(o).map((l) => ({ name: l.name, quantity: l.quantity, stays: stays(l, p), each: worth(o, [{ ...l, quantity: 1 }]) })) });
 }));
 router.post("/public/returns", publicSends, wrap((req, res) => {
   const p = open();
@@ -136,6 +138,7 @@ router.post("/public/returns", publicSends, wrap((req, res) => {
   const picked = linesOf(o).flatMap((l, i) => {
     const q = Number(given[i] ?? 0);
     if (!Number.isInteger(q) || q < 0 || q > l.quantity) throw bad(`Pick a number from 0 to ${l.quantity} for ${l.name}`);
+    if (q && stays(l, p)) throw bad(`${l.name} can't be sent back`);
     return q ? [{ ...l, quantity: q }] : [];
   });
   if (!picked.length) throw bad("Pick at least one product");
@@ -143,7 +146,8 @@ router.post("/public/returns", publicSends, wrap((req, res) => {
   if (b.wants === "exchange" && !note) throw bad("Tell us what you would like instead, such as a size or colour");
   const total = worth(o, picked);
   const status = p.autoUpTo > 0 && total <= p.autoUpTo ? "approved" : "requested";
-  run("INSERT INTO return_requests (order_id, lines, amount, bonus, reason, note, wants, status) VALUES (?,?,?,?,?,?,?,?)", o.id, JSON.stringify(picked), total, b.wants === "credit" ? p.bonus : 0, b.reason, note, b.wants, status);
-  void emit("return.requested", `Order ${o.ref}: customer asks for ${LABEL[b.wants as Wants]} (${amountText(total)})`, { order: o.ref, email: o.email, wants: b.wants, reason: b.reason, amount: total, status });
+  const fee = b.wants === "refund" ? Math.min(p.fee, total) : 0;
+  run("INSERT INTO return_requests (order_id, lines, amount, bonus, fee, reason, note, wants, status) VALUES (?,?,?,?,?,?,?,?,?)", o.id, JSON.stringify(picked), total, b.wants === "credit" ? p.bonus : 0, fee, b.reason, note, b.wants, status);
+  void emit("return.requested", `Order ${o.ref}: customer asks for ${LABEL[b.wants as Wants]} (${amountText(total)})`, { order: o.ref, email: o.email, wants: b.wants, reason: b.reason, amount: total, fee, status });
   res.status(201).json({ status, wants: b.wants });
 }));

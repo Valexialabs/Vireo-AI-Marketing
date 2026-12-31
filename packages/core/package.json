@@ -9,7 +9,8 @@
     "./stats": "./src/stats.ts",
     "./bucketing": "./src/bucketing.ts",
     "./audiences": "./src/audiences.ts",
-    "./playbooks": "./src/playbooks.ts"
+    "./playbooks": "./src/playbooks.ts",
+    "./shopMath": "./src/shopMath.ts"
   },
   "scripts": {
     "test": "node --no-warnings --test tests/*.test.ts",

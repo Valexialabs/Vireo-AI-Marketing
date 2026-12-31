@@ -231,6 +231,6 @@ export default function SupportChat() {
 /** Shows the chat on the public pages, not inside the app or on pages meant for a company's own customers. */
 export function PublicSupportChat() {
   const { pathname } = useLocation();
-  if (/^\/(app|portal|unsubscribe|f|r|reviews)(\/|$)/.test(pathname)) return null;
+  if (/^\/(app|portal|unsubscribe|f|r|reviews|returns|track)(\/|$)/.test(pathname)) return null;
   return <SupportChat />;
 }

@@ -39,3 +39,18 @@ export function ImportModal({ title, hint, extra, ready = true, onLoad, onClose 
 }
 export const WhoWrote = ({ source, note }: { source: "claude" | "offline"; note?: string }) => <p className="small muted" style={{ margin: "8px 0 0" }}><Icon name="sparkle" size={13} /> {source === "claude" ? "Written by Claude. Check it before you use it." : `Made with simple rules, not by Claude. ${note ?? ""}`}</p>;
 export const dayTime = (iso: string): string => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** What to do first on a page that needs a little preparation. It disappears once everything is done. */
+export function FirstSteps({ steps }: { steps: { title: string; text: ReactNode; done: boolean; action?: ReactNode }[] }) {
+  const now = steps.findIndex((s) => !s.done);
+  if (now < 0) return null;
+  return (
+    <div className="card mb16">
+      <div className="card-head"><h3>Get started</h3><span className="muted small right">{steps.filter((s) => s.done).length} of {steps.length} done</span></div>
+      <ol className="first-steps">{steps.map((s, i) => <li key={s.title} className={s.done ? "done" : i === now ? "now" : ""}><i aria-hidden="true">{s.done ? <Icon name="check" size={14} /> : i + 1}</i><div className="grow"><b>{s.title}</b>{s.done && <span className="sr-only"> (done)</span>}<div className="small muted">{s.text}</div></div>{!s.done && s.action}</li>)}</ol>
+    </div>
+  );
+}
+/** Buttons that show a part of a list, with how many are in it. */
+export function Filters<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [value: T, label: string, count: number][]; label: string }) {
+  return <div className="chips" role="group" aria-label={label}>{options.map(([v, text, count]) => <button key={v} type="button" className={`chip ${v === value ? "on" : ""}`} aria-pressed={v === value} onClick={() => onChange(v)}>{text} {count.toLocaleString()}</button>)}</div>;
+}

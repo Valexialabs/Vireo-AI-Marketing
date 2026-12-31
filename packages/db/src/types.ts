@@ -191,11 +191,22 @@ export interface MessageSettings {
   /** Pop-ups: in the middle of the page, or a card that slides in at the side. */
   position?: "middle" | "side";
   /** Bars that count: down to a real end date, up to the amount for free delivery, or through several rewards. */
-  widget?: "countdown" | "shipping" | "rewards";
+  widget?: "countdown" | "shipping" | "rewards" | "signup" | "spin" | "products";
   steps?: { at: number; text: string }[];
   ends_at?: string;
   goal?: number;
   currency?: string;
+  /** Pop-ups that collect a contact: what to ask, the text next to the box to agree, and the thank-you with its code. */
+  ask?: "email" | "phone" | "both";
+  agree?: string;
+  thanks?: string;
+  code?: string;
+  /** The wheel. The chance decides on the server; visitors only get the texts. */
+  prizes?: { text: string; code?: string; chance?: number }[];
+  /** Product offers: how to pick them, how many, and whether they wait for something to go in the cart. */
+  pick?: "together" | "similar" | "for_you" | "popular";
+  count?: number;
+  after_cart?: boolean;
 }
 export interface CollectionRow {
   id: number;
@@ -620,6 +631,8 @@ export interface RewardRow { id: number; name: string; cost: number; kind: "perc
 export interface SpendRow { id: number; day: string; channel: string; campaign: string; amount: number; clicks: number; impressions: number }
 export interface PriceWatchRow { id: number; name: string; url: string; product_id: number | null; price: number | null; currency: string; error: string | null; checked_at: string | null; created_at: string }
 export interface SocialPostRow { id: number; channel: string; text: string; link: string; asset_id: number | null; status: "draft" | "planned" | "posted"; post_at: string | null; posted_url: string; reminded: number; created_at: string }
+export interface MessageEntryRow { id: number; message_id: number; user_id: string; email: string; phone: string; prize: string; code: string; consent: number; created_at: string }
+export interface VisitorContactRow { user_id: string; name: string; email: string; phone: string; consent: number; updated_at: string }
 export interface ShopLine { name: string; quantity: number; price: number | null }
-export interface ShopOrderRow { id: number; ref: string; ordered_on: string; delivered_on: string | null; payment: "cod" | "prepaid" | "unknown"; total: number; name: string; email: string; phone: string; pincode: string; courier: string; lines: ShopLine[]; status: "open" | "shipped" | "delivered" | "came_back" | "cancelled"; confirmed: number }
-export interface ReturnRow { id: number; order_id: number; lines: ShopLine[]; amount: number; /** Extra percent promised for store credit. */ bonus: number; reason: string; note: string; wants: "exchange" | "credit" | "refund"; status: "requested" | "approved" | "declined" | "done"; code: string; created_at: string }
+export interface ShopOrderRow { id: number; ref: string; ordered_on: string; delivered_on: string | null; payment: "cod" | "prepaid" | "unknown"; total: number; name: string; email: string; phone: string; pincode: string; courier: string; lines: ShopLine[]; status: "open" | "shipped" | "delivered" | "came_back" | "cancelled"; confirmed: number; tracking: string; shipped_on: string | null; /** Why the courier could not hand it over. Empty: nothing went wrong. */ problem: string; /** The day we last wrote to the customer about the parcel. */ asked_on: string | null; /** Was cash on delivery, and paid online later. */ paid: number }
+export interface ReturnRow { id: number; order_id: number; lines: ShopLine[]; amount: number; /** Extra percent promised for store credit. */ bonus: number; /** Taken off a refund. Nothing for an exchange or store credit. */ fee: number; reason: string; note: string; wants: "exchange" | "credit" | "refund"; status: "requested" | "approved" | "declined" | "done"; code: string; created_at: string }

@@ -120,13 +120,26 @@ function validateMessage(b: Body, old?: SiteMessageRow) {
   const widget = kind === "bar" && ["countdown", "shipping", "rewards"].includes(s.widget) ? (s.widget as "countdown" | "shipping" | "rewards") : null;
   const ends = Date.parse(String(s.ends_at ?? ""));
   if (widget === "countdown" && !Number.isFinite(ends)) throw bad("Choose when the countdown ends");
+  const pop = kind === "popup" && ["signup", "spin", "products"].includes(s.widget) ? (s.widget as "signup" | "spin" | "products") : null;
+  const text = (v: unknown, max: number): string => String(v ?? "").trim().slice(0, max);
+  const prizes = (pop === "spin" && Array.isArray(s.prizes) ? (s.prizes as Body[]) : []).slice(0, 8).map((p) => ({ text: text(p?.text, 40), code: text(p?.code, 40), chance: Number(p?.chance) || 0 }));
+  if (pop === "spin") {
+    if (prizes.length < 2) throw bad("The wheel needs at least two prizes");
+    if (prizes.some((p) => !p.text || p.chance < 0 || p.chance > 1000)) throw bad("Give every prize a name, and a chance of 0 or more");
+    if (new Set(prizes.map((p) => p.text.toLowerCase())).size !== prizes.length) throw bad("Two prizes have the same name");
+    if (!prizes.some((p) => p.chance > 0)) throw bad("At least one prize needs a chance above 0");
+  }
   const goal = Number(s.goal);
   if (widget === "shipping" && !(goal > 0 && goal < 1e9)) throw bad("Fill in the order amount for free delivery");
   const steps = (widget === "rewards" && Array.isArray(s.steps) ? (s.steps as Body[]) : []).slice(0, 4).map((x) => ({ at: Number(x?.at), text: String(x?.text ?? "").trim().slice(0, 60) })).sort((x, y) => x.at - y.at);
   if (widget === "rewards" && (!steps.length || steps.some((x) => !(x.at > 0 && x.at < 1e9) || !x.text))) throw bad("Give every reward an amount and a name");
   if (new Set(steps.map((x) => x.at)).size !== steps.length) throw bad("Two rewards start at the same amount");
   const settings = {
-    ...(widget ? { widget } : {}),
+    ...(widget || pop ? { widget: widget ?? pop! } : {}),
+    ...(pop === "signup" || pop === "spin" ? { ask: s.ask === "phone" || s.ask === "both" ? s.ask : "email", agree: text(s.agree, 200) || "Send me news and offers. I can stop at any time.", thanks: text(s.thanks, 200) || "Thank you!" } : {}),
+    ...(pop === "signup" ? { code: text(s.code, 40) } : {}),
+    ...(pop === "spin" ? { prizes } : {}),
+    ...(pop === "products" ? { pick: ["similar", "for_you", "popular"].includes(s.pick) ? s.pick : "together", count: percent(s.count, 2, 1, 3), after_cart: s.after_cart === true, currency: text(s.currency, 4) || "$" } : {}),
     ...(widget === "countdown" ? { ends_at: new Date(ends).toISOString() } : {}),
     ...(widget === "shipping" ? { goal } : {}),
     ...(widget === "rewards" ? { steps } : {}),
