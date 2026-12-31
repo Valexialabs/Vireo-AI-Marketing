@@ -59,3 +59,20 @@ test("audience matching", () => {
   assert.equal(matchesAudience(null, {}), true);
 });
 
+
+test("shop calculators", async () => {
+  const m = await import("../src/shopMath.ts");
+  const r = m.rtoCost({ codOrders: 1000, codRate: 25, prepaidOrders: 500, prepaidRate: 2, forward: 70, back: 60, packing: 20, stock: 0, fewer: 20 });
+  assert.deepEqual([r.parcels, r.each, r.month, r.year, r.saved], [260, 150, 39000, 468000, 7800]);
+  assert.deepEqual(m.gst(1000, 18, false, true), { net: 1000, tax: 180, total: 1180, cgst: 90, sgst: 90, igst: 0 });
+  assert.deepEqual(m.gst(1180, 18, true, false), { net: 1000, tax: 180, total: 1180, cgst: 0, sgst: 0, igst: 180 });
+  assert.deepEqual(m.discount(1000, 20, 10, 20), { pay: 700, saved: 300, percent: 30 });
+  assert.equal(m.discount(100, 0, 0, 500).pay, 0);
+  assert.equal(m.discountProfit(100, 80, 60).moreSales, 100);
+  assert.equal(m.discountProfit(100, 50, 60).moreSales, null);
+  assert.deepEqual(m.lifetimeValue(1000, 3, 2, 40, 800), { revenue: 6000, profit: 2400, ratio: 3, paidBackAfter: 2 });
+  const s = m.shippingCost({ grams: 700, length: 30, width: 20, height: 10, divisor: 5000, first: 40, next: 30, cod: 35, codPercent: 2, value: 1000, tax: 18 });
+  assert.deepEqual([s.size, s.charged, s.freight, s.cash, s.total], [1.2, 1.5, 100, 35, 159.3]);
+  assert.equal(m.whatsappLink("+91 98765 43210", "Hi & bye"), "https://wa.me/919876543210?text=Hi%20%26%20bye");
+  assert.equal(m.whatsappLink("123", ""), null);
+});

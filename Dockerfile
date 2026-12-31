@@ -6,7 +6,7 @@
 # ---- build: install everything, typecheck, build the SDK and web app, then drop dev dependencies
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json turbo.json ./
+COPY package.json package-lock.json turbo.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/core/package.json packages/core/
@@ -35,7 +35,6 @@ COPY --from=build --chown=node:node /app/apps/web/package.json ./apps/web/packag
 COPY --from=build --chown=node:node /app/apps/web/dist ./apps/web/dist
 RUN mkdir -p /data && chown node:node /data
 USER node
-VOLUME ["/data"]
 EXPOSE 4600
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

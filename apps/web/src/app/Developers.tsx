@@ -74,7 +74,18 @@ export default function Developers() {
     // Checkout: may this order be paid on delivery? "allow", "confirm" or "prepaid"
     vireo.checkCod({ total: 42.5, pincode: "110001", phone: "9876543210" }).then(function (a) {
       codOption.hidden = a.cod === "prepaid";
+      // a.fee: price for cash. a.saving: discount for paying online. a.payNow: with "prepaid", this part now is enough
     });
+
+    // When does it arrive? { from, to } or null
+    vireo.deliveryDate("110001").then(function (d) { if (d) dateText.textContent = "Arrives by " + d.to; });
+
+    // Left carts: what goes in, and who is ordering (only with their permission)
+    addButton.onclick = function () { vireo.track("add_to_cart", { sku: "MUG-S4" }); };
+    vireo.setContact({ name: "Asha", email: "asha@example.com", phone: "919876543210", consent: true });
+
+    // "Add" in a pop-up with products
+    document.addEventListener("vireo:add", function (e) { e.preventDefault(); cart.add(e.detail.sku); });
   });
 </script>`;
   const curl = `curl -X POST ${origin}/api/sdk/decide \\
@@ -101,7 +112,7 @@ export default function Developers() {
             <h3>SDK key</h3>
             <p className="small muted">Sent with every SDK request. Rotating it breaks existing installs until they're updated.</p>
             <div className="row"><code className="grow" style={{ background: "var(--mint-2)", padding: "8px 10px", borderRadius: 8, overflow: "hidden", textOverflow: "ellipsis" }}>{data?.sdkKey}</code></div>
-            <div className="row mt8">
+            <div className="row wrap mt8">
               <button className="btn btn-ghost btn-sm" onClick={() => { void navigator.clipboard?.writeText(data?.sdkKey ?? ""); toast("Copied"); }}>Copy</button>
               <button className="needs-edit btn btn-danger btn-sm" onClick={async () => { if (confirm("Rotate the SDK key? The showcase store fetches the new key automatically.")) { setData(await api.post<{ sdkKey: string }>("/settings/sdk-key/rotate")); toast("Key rotated"); } }}>Rotate</button>
             </div>

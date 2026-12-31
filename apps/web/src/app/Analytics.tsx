@@ -67,7 +67,7 @@ export default function Analytics() {
           <h3 className="mb16">Funnel</h3>
           {data.funnel.map((s, i) => (
             <div key={s.step} style={{ marginBottom: 12 }}>
-              <div className="row small" style={{ marginBottom: 4 }}><b className="mono">{s.step}</b><span className="right">{num(s.users)} <span className="muted">· {pct(s.users / top, 0)}{i > 0 ? ` · ${pct(s.users / (data.funnel[i - 1]?.users || 1), 0)} step` : ""}</span></span></div>
+              <div className="row wrap small" style={{ gap: "0 12px", marginBottom: 4 }}><b className="mono">{s.step}</b><span className="right">{num(s.users)} <span className="muted">· {pct(s.users / top, 0)}{i > 0 ? ` · ${pct(s.users / (data.funnel[i - 1]?.users || 1), 0)} step` : ""}</span></span></div>
               <div className="bar-track" style={{ height: 22, borderRadius: 8 }}><div className="bar-fill" style={{ width: `${(s.users / top) * 100}%`, borderRadius: 8, background: i === data.funnel.length - 1 ? "#7ccf1f" : "var(--forest-3)" }} /></div>
             </div>
           ))}

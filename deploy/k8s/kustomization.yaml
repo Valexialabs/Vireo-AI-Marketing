@@ -1,5 +1,5 @@
 # Kubernetes manifests for Vireo DXP. Apply with:
-#   kubectl apply -k Vireo_DXP/deploy/k8s
+#   kubectl apply -k deploy/k8s
 # Before applying:
 #   1. Set the image below to your published tag (see .github/workflows/vireo-cd.yml).
 #   2. Create the secret (see secret.example.yaml); never commit real values.

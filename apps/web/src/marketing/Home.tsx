@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PLAYBOOKS } from "@vireo/core/playbooks";
 import { SECTIONS } from "../app/tools.ts";
-import { Icon, Logo } from "../ui.tsx";
+import { Copyright, Icon, Logo } from "../ui.tsx";
 import type { IconName } from "../ui.tsx";
 import { ProductPreview } from "./Previews.tsx";
 import "./marketing.css";
@@ -161,7 +161,28 @@ export default function Home() {
       <YourBusiness />
       <Tools />
 
-      <section className="mk-section" id="apps">
+      <section className="mk-section" id="orders">
+        <div className="mk-split mk-orders">
+          <div>
+            <h2 className="mk-h2 mk-h2-s">Fewer parcels come back</h2>
+            <p className="mk-sub">Cash-on-delivery orders that nobody accepts cost you twice. Vireo learns from your own orders which ones to check before you send them.</p>
+            <ul className="mk-ticks">
+              <li><Icon name="truck" size={20} /><span><b>Ask before you send</b>A ready WhatsApp message for each risky order.</span></li>
+              <li><Icon name="lock" size={20} /><span><b>Decide who pays online</b>By postcode, order size or past refusals, with a discount or a part now.</span></li>
+              <li><Icon name="clock" size={20} /><span><b>Save the parcel on its way</b>Failed and late deliveries in one list, and a page where customers follow their order.</span></li>
+              <li><Icon name="back" size={20} /><span><b>Keep the sale on a return</b>Customers see an exchange or store credit before a refund.</span></li>
+            </ul>
+            <Link className="btn btn-dark btn-lg mt24" to="/app/delivery">See Delivery Risk <Icon name="arrow" /></Link>
+          </div>
+          <div className="mk-parcels" role="img" aria-label="Example: three open orders with the chance that they come back, and a return where the customer picks store credit">
+            {([["46%", "₹2,100", "Postcode: 14 of 40 came back", "Ask first", "paused"], ["62%", "₹3,400", "This customer: 2 of 3 came back", "Ask for payment", "lost"], ["8%", "₹1,600", "Nothing unusual", "Send it", "running"]] as const).map(([p, sum, why, advice, tone]) => <div key={p} className="mk-parcel"><b>{p}</b><span><b>{sum}</b>{why}</span><em className={`badge ${tone}`}>{advice}</em></div>)}
+            <div className="mk-return"><span>Exchange it</span><span className="on">Store credit: ₹440 <small>10% extra</small></span><span>Money back: ₹400</span></div>
+            <span className="mk-example">Example orders</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mk-section mk-tight" id="apps">
         <div className="mk-head">
         <h2 className="mk-h2">Hand over a job</h2>
         <p className="mk-sub">{JOB_COUNT} Growth Apps. Fill in a short form, an agent does the work, and you check and use the result.</p>
@@ -249,6 +270,7 @@ export default function Home() {
             <h4>Learn</h4>
             <Link to="/guide">Platform guide</Link>
             <Link to="/help">Help centre</Link>
+            <Link to="/calculators">Free calculators</Link>
             <a href="/showcase">Showcase store</a>
             <Link to="/app/developers">Developers</Link>
           </div>
@@ -261,7 +283,7 @@ export default function Home() {
           </div>
         </div>
         <div className="legal">
-          <span>© {new Date().getFullYear()} Vireo</span>
+          <Copyright />
           <span><Link to="/legal/privacy">Privacy</Link> · <Link to="/legal/terms">Terms</Link></span>
         </div>
       </footer>

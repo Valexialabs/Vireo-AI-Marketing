@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Icon, Logo } from "../ui.tsx";
+import { Copyright, Icon, Logo } from "../ui.tsx";
 import type { IconName } from "../ui.tsx";
 import "./marketing.css";
 
@@ -130,6 +130,30 @@ const TASKS: Task[] = [
       "Click Costs and rules and fill in what sending and returning a parcel costs you.",
       "Go through the orders to check: send the WhatsApp message, then click Confirmed or Cancel.",
       "Switch the checkout rules on when your developer has added vireo.checkCod to your checkout.",
+    ],
+  },
+  {
+    icon: "truck",
+    title: "Save parcels that go wrong",
+    who: "Support, operations",
+    to: "/app/delivery",
+    steps: [
+      "Load your courier's report in Delivery Risk every day.",
+      "Open Parcels that need your help. Failed deliveries come first, then late ones.",
+      "Click WhatsApp, send the message, then click Message sent.",
+      "Under Messages and order page, switch on the page where customers follow their order themselves.",
+    ],
+  },
+  {
+    icon: "clock",
+    title: "Remind people of a cart they left",
+    who: "Marketers, owners",
+    to: "/app/carts",
+    steps: [
+      "Your developer adds the add_to_cart code from Developers once.",
+      "Make a sign-up pop-up or prize wheel in On-site Messages, so you know who your visitors are.",
+      "Open Left Carts and fill in the address of your cart under Reminder text.",
+      "Click WhatsApp or Email, send the message, then click Reminder sent.",
     ],
   },
   {
@@ -585,7 +609,7 @@ export default function Help() {
 
       <footer className="mk-footer">
         <div className="legal">
-          <span>© {new Date().getFullYear()} Vireo</span>
+          <Copyright />
           <span><Link to="/legal/privacy">Privacy</Link> · <Link to="/legal/terms">Terms</Link> · <Link to="/guide">Platform guide</Link></span>
         </div>
       </footer>

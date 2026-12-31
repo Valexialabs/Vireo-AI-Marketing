@@ -127,9 +127,10 @@ const RULES: [methods: string, path: RegExp, need: Need][] = [
   ["POST", /^\/store-import\/products$/, { any: [["commerce", "edit"]] }],
   ["POST", /^\/store-import\/(customers|orders)$/, { any: [["customers", "edit"]] }],
   // Shop orders and returns carry names, phone numbers and email addresses.
-  ["GET", /^\/(delivery|returns)$/, { all: [["commerce", "view"], ["customers", "view"]] }],
-  ["PUT", /^\/(delivery|returns)$/, { all: [["commerce", "edit"], ["customers", "edit"]] }],
-  ["POST", /^\/(delivery|returns)\//, { all: [["commerce", "edit"], ["customers", "edit"]] }],
+  ["GET", /^\/messages\/[^/]+\/people$/, { all: [["personalization", "view"], ["customers", "view"]] }],
+  ["GET", /^\/(delivery|returns|carts)$/, { all: [["commerce", "view"], ["customers", "view"]] }],
+  ["PUT", /^\/(delivery|returns|carts)$/, { all: [["commerce", "edit"], ["customers", "edit"]] }],
+  ["POST", /^\/(delivery|returns|carts)\//, { all: [["commerce", "edit"], ["customers", "edit"]] }],
   ["GET", /^\/events\/recent$/, { any: [["analytics", "view"]] }],
 ];
 const PREFIXES: [prefix: string, module: ModuleId][] = [

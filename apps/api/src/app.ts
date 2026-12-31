@@ -1,8 +1,9 @@
 // Builds the Express app. Kept separate from index.js so tests can create an
 // app without starting background jobs or binding a port.
 import express from "express";
+import type { Request, Response } from "express";
 import path from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { db, getSetting } from "@vireo/db";
 import { config } from "./config.ts";
@@ -53,6 +54,7 @@ import { router as social } from "./routes/social.ts";
 import { router as storeImport } from "./routes/storeImport.ts";
 import { router as delivery } from "./routes/delivery.ts";
 import { router as returns } from "./routes/returns.ts";
+import { router as carts } from "./routes/carts.ts";
 import { slackEvents } from "./services/slack.ts";
 import { router as mcp } from "./routes/mcp.ts";
 import { publishedContent, renderPage } from "./services/pages.ts";
@@ -105,14 +107,14 @@ export function createApp() {
   api.use(BIG_FORMS, express.json({ limit: "6mb" }));
   api.use("/support", support);
   api.use("/agents", agents);
-  for (const r of [dashboard, audiences, experiments, flags, content, campaigns, analytics, sdk, assistant, tools, review, automations, webhooks, settings, admin, assets, plan, commerce, profiles, warehouse, explore, email, journeys, agentx, studio, growthApps, growthPlan, links, forms, reviews, loyalty, feeds, adReturns, priceWatch, social, storeImport, delivery, returns, mcp]) api.use(r);
+  for (const r of [dashboard, audiences, experiments, flags, content, campaigns, analytics, sdk, assistant, tools, review, automations, webhooks, settings, admin, assets, plan, commerce, profiles, warehouse, explore, email, journeys, agentx, studio, growthApps, growthPlan, links, forms, reviews, loyalty, feeds, adReturns, priceWatch, social, storeImport, delivery, returns, carts, mcp]) api.use(r);
   api.use(notFoundHandler);
   api.use(errorHandler);
   app.use("/api", api);
 
   app.get("/sdk/vireo.js", (req, res) => {
     res.set({ "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300" });
-    res.type("application/javascript").sendFile(sdkFile);
+    res.type("application/javascript").send(readFileSync(sdkFile, "utf8"));
   });
 
   // Published content as finished web pages, plus the guide for AI assistants.
@@ -139,10 +141,13 @@ export function createApp() {
   // The built web app (production). In development Vite serves it on :5173.
   if (existsSync(config.webDist)) {
     app.use(express.static(config.webDist, { index: false, maxAge: "1h", setHeaders: (res, p) => p.includes(`${path.sep}assets${path.sep}`) && res.set("Cache-Control", "public, max-age=31536000, immutable") }));
+    // Sent as content, not as a file: a file's ETag is its size and date, and some hosts give
+    // every build the same date, so browsers would keep showing the previous version.
+    const page = (name: string) => (_req: Request, res: Response) => void res.set("Cache-Control", "no-cache").type("html").send(readFileSync(path.join(config.webDist, name), "utf8"));
     // The showcase store is its own page; /demo.html was its old address.
-    app.get(["/showcase", "/showcase/"], (req, res) => res.sendFile(path.join(config.webDist, "showcase.html")));
+    app.get(["/showcase", "/showcase/"], page("showcase.html"));
     app.get("/demo.html", (req, res) => res.redirect(301, "/showcase"));
-    app.get("*", (req, res) => res.sendFile(path.join(config.webDist, "index.html")));
+    app.get("*", page("index.html"));
   } else {
     app.get("/", (req, res) => res.type("text").send("Vireo API is running. Start the web app with `npm run dev` and open http://localhost:5173"));
   }

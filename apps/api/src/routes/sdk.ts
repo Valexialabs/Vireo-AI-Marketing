@@ -8,6 +8,7 @@ import { matchesAudience } from "@vireo/core";
 import type { Attributes } from "@vireo/core";
 import { decideAll, decideExperiment, editsPage, enrich, isAlgorithm, recommend, recordExposure, recordFlagExposures, socialProof } from "@vireo/engine";
 import { storefront } from "../services/commerce.ts";
+import { productLink } from "./feeds.ts";
 import { drawOne } from "../services/blocks.ts";
 import { blocksOf } from "../services/pages.ts";
 import { sdkKey } from "../services/sdkKey.ts";
@@ -95,6 +96,8 @@ router.post(
         if (c.count) recordExposure(c.count, userId, true);
       }
       if (isModuleOn("customers")) Object.assign(decision.messages, journeyMessages(userId, known));
+      // Without Customer Data there is nowhere to keep a contact, so nobody is asked for one.
+      else for (const [key, m] of Object.entries(decision.messages)) if (m.settings.widget === "signup" || m.settings.widget === "spin") delete decision.messages[key];
     }
     res.json(decision);
   }),
@@ -118,7 +121,7 @@ router.get(
     if (!isAlgorithm(algorithm)) throw bad("Unknown recommendation type");
     const products = new Map(storefront().map((p) => [p.sku, p]));
     const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 4));
-    res.json(recommend(algorithm, { userId: queryString(req.query.userId)?.slice(0, 128), sku: queryString(req.query.sku), limit }).map((r) => ({ ...products.get(r.sku), why: r.why })));
+    res.json(recommend(algorithm, { userId: queryString(req.query.userId)?.slice(0, 128), sku: queryString(req.query.sku), limit }).map((r) => ({ ...products.get(r.sku), url: productLink(r.sku), why: r.why })));
   }),
 );
 router.get(

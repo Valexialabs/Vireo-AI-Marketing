@@ -81,11 +81,11 @@ function Editor({ id, onChanged, onDeleted, onOpen }: { id: number; onChanged: (
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="card">
-        <div className="card-head">
+        <div className="card-head wrap">
           <h3>{data.title}</h3>
           <Badge status={waiting ? "paused" : data.status}>{waiting ? "Changes to publish" : undefined}</Badge>
           <span className="muted small">v{data.version} · updated {ago(data.updated_at)}{data.publish_at ? ` · publishes ${new Date(data.publish_at).toLocaleString()}` : ""}</span>
-          <div className="row right">
+          <div className="row wrap right">
             <button className="needs-edit btn btn-dark btn-sm" disabled={!dirty} onClick={() => act(() => api.put(`/content/${id}`, draft), live ? "Saved. Publish when visitors may see it." : "Saved as new version")}>Save</button>
             {(!live || waiting) && (
               <>
@@ -192,7 +192,7 @@ export default function Content() {
         <button className="needs-edit btn btn-ghost" onClick={create}>New banner or text</button>
         <button className="needs-edit btn btn-dark" onClick={() => setNewPage(true)}><Icon name="plus" /> New page</button>
       </PageHead>
-      <div className="grid" style={{ gridTemplateColumns: "320px minmax(0,1fr)", alignItems: "start" }}>
+      <div className="split">
         <div className="card" style={{ padding: 12 }}>
           <input className="input mb8" aria-label="Search content" placeholder="Search all text…" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="tabs" style={{ marginBottom: 10 }}>

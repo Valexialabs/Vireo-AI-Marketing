@@ -61,9 +61,9 @@ export default function Audiences() {
       {!data ? <Loading /> : data.length === 0 ? <div className="card"><Empty title="No audiences">Create segments like "Mobile visitors" or "Enterprise accounts".</Empty></div> : (
         <div className="grid g3">
           {data.map((a) => (
-            <div key={a.id} className="card">
+            <div key={a.id} className="card col">
               <div className="card-head">
-                <span style={{ width: 36, height: 36, borderRadius: 10, background: "var(--forest)", color: "var(--lime)", display: "grid", placeItems: "center" }}><Icon name="users" size={17} /></span>
+                <span className="tile"><Icon name="users" size={17} /></span>
                 <div className="grow"><h3>{a.name}</h3><div className="small muted">{a.description}</div></div>
               </div>
               <div className="small" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -74,9 +74,9 @@ export default function Audiences() {
                   </div>
                 ))}
               </div>
-              <div className="row mt16">
+              <div className="row card-foot">
                 <button className="needs-edit btn btn-ghost btn-sm" onClick={() => setEditing(a)}>Edit</button>
-                <button className="needs-edit btn btn-ghost btn-sm" onClick={async () => { if (confirm(`Delete "${a.name}"? Experiments using it will target everyone.`)) { await api.del(`/audiences/${a.id}`); reload(); } }}><Icon name="trash" size={15} /></button>
+                <button className="needs-edit btn btn-ghost btn-sm" aria-label={`Delete ${a.name}`} onClick={async () => { if (confirm(`Delete "${a.name}"? Experiments using it will target everyone.`)) { await api.del(`/audiences/${a.id}`); reload(); } }}><Icon name="trash" size={15} /></button>
               </div>
             </div>
           ))}

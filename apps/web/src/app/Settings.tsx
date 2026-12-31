@@ -17,12 +17,12 @@ function Security() {
   return (
     <div className="grid g2" style={{ alignItems: "start" }}>
       <div className="card">
-        <div className="card-head"><h3>Security checks</h3><span className={`badge ${passed === d.checks.length ? "running" : "paused"}`}>{passed}/{d.checks.length} passing · {d.environment}</span></div>
+        <div className="card-head"><h3>Security checks</h3><span className={`badge ${passed === d.checks.length ? "running" : "paused"}`} style={{ textTransform: "none" }}>{passed}/{d.checks.length} passing · {d.environment}</span></div>
         <table className="table">
           <tbody>
             {d.checks.map((c) => (
               <tr key={c.id}>
-                <td style={{ width: 28 }}><span style={{ color: c.ok ? "var(--forest)" : "var(--amber)" }}><Icon name={c.ok ? "check" : "zap"} size={16} /></span></td>
+                <td style={{ width: 28 }}><span className={`check-icon ${c.ok ? "pass" : "warn"}`} role="img" aria-label={c.ok ? "Passing" : "To do"}>{c.ok ? <Icon name="check" size={13} stroke={3} /> : "!"}</span></td>
                 <td><b>{c.label}</b>{!c.ok && c.fix && <div className="small muted">{c.fix}</div>}</td>
               </tr>
             ))}

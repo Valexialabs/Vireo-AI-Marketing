@@ -711,6 +711,33 @@ CREATE TABLE IF NOT EXISTS return_requests (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_return_requests ON return_requests(order_id);
+-- People who signed up in a pop-up or spun the wheel, with what they got. One go per person.
+CREATE TABLE IF NOT EXISTS message_entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL REFERENCES site_messages(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '' COLLATE NOCASE,
+  phone TEXT NOT NULL DEFAULT '',
+  prize TEXT NOT NULL DEFAULT '',
+  code TEXT NOT NULL DEFAULT '',
+  consent INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_message_entries ON message_entries(message_id, user_id);
+-- How to reach a visitor who told us so on this website. Never joined to an existing profile: anyone can type any address.
+CREATE TABLE IF NOT EXISTS visitor_contacts (
+  user_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '' COLLATE NOCASE,
+  phone TEXT NOT NULL DEFAULT '',
+  consent INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+-- Left carts somebody wrote about. who: p12 for a profile, v… for a visitor.
+CREATE TABLE IF NOT EXISTS cart_followups (
+  who TEXT PRIMARY KEY,
+  contacted_at TEXT NOT NULL
+);
 `);
 
 /** Add a column to a table made by an earlier version. */
@@ -747,6 +774,13 @@ addColumn("agent_runs", "score", "INTEGER");
 addColumn("accounts", "portal_hash", "TEXT");
 addColumn("orders", "discount", "REAL NOT NULL DEFAULT 0");
 addColumn("orders", "promo_code", "TEXT NOT NULL DEFAULT ''");
+// Parcels on their way: the courier's number, what went wrong, when we last wrote, and orders paid online after all.
+addColumn("shop_orders", "tracking", "TEXT NOT NULL DEFAULT ''");
+addColumn("shop_orders", "shipped_on", "TEXT");
+addColumn("shop_orders", "problem", "TEXT NOT NULL DEFAULT ''");
+addColumn("shop_orders", "asked_on", "TEXT");
+addColumn("shop_orders", "paid", "INTEGER NOT NULL DEFAULT 0");
+addColumn("return_requests", "fee", "REAL NOT NULL DEFAULT 0");
 
 const JSON_COLS = new Set(["conditions", "variations", "metrics", "variables", "environments", "fields", "experiences", "attributes", "report", "steps", "actions", "events", "permissions", "tags", "product_ids", "prices", "lines", "traits", "settings", "config", "schedule", "guardrail", "autopilot", "results", "skus", "input", "result", "answers"]);
 

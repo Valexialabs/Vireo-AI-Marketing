@@ -201,8 +201,8 @@ export default function SupportChat() {
           <button className="sc-teaser-body" onClick={() => setOpen(true)}>
             <Mark size={34} />
             <span>
-              <strong>Hi! I'm Vireo AI 👋</strong>
-              Ask me anything about the tools or setup.
+              <strong>Questions about Vireo?</strong>
+              Our AI assistant can help with tools and setup.
             </span>
           </button>
         </div>
@@ -215,9 +215,7 @@ export default function SupportChat() {
       ) : (
         <button className="sc-pill" onClick={() => setOpen(true)} aria-label="Open the AI chat: Ask Vireo AI" aria-expanded="false">
           <span className="sc-pill-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
-            <svg className="sc-spark" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" /></svg>
-            <span className="sc-ai-badge">AI</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
           </span>
           <span className="sc-pill-text">
             <strong>Ask AI</strong>
@@ -231,6 +229,6 @@ export default function SupportChat() {
 /** Shows the chat on the public pages, not inside the app or on pages meant for a company's own customers. */
 export function PublicSupportChat() {
   const { pathname } = useLocation();
-  if (/^\/(app|portal|unsubscribe|f|r|reviews)(\/|$)/.test(pathname)) return null;
+  if (/^\/(app|portal|unsubscribe|f|r|reviews|returns|track)(\/|$)/.test(pathname)) return null;
   return <SupportChat />;
 }

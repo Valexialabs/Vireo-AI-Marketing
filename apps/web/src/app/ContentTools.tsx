@@ -50,7 +50,7 @@ export function Languages({ item, onOpen, onMade }: { item: ContentRow & { trans
       <h3 className="mb8">Languages</h3>
       <div className="row small" style={{ padding: "6px 0" }}><b>{names[item.language] ?? item.language}</b><span className="muted">this one</span></div>
       {item.translations.map((t) => <div key={t.id} className="row small" style={{ padding: "6px 0" }}><button className="link-btn" onClick={() => onOpen(t.id)}><b>{names[t.language] ?? t.language}</b></button><span className="muted grow">{t.title}</span><Badge status={t.status} /></div>)}
-      <div className="row mt8 needs-edit">
+      <div className="row wrap mt8 needs-edit">
         <select className="input" aria-label="New language" value={to} onChange={(e) => setTo(e.target.value)}><option value="">Add a language…</option>{Object.entries(names).filter(([k]) => !used.has(k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <button className="btn btn-dark btn-sm" disabled={!to || busy} onClick={async () => { let id = 0; if (await save(async () => { const r = await api.post<ContentRow & { source: string }>(`/content/${item.id}/translate`, { language: to }); id = r.id; }, "Draft made. Read it before you publish.")) onMade(id); }}>{busy ? "Translating…" : "Translate"}</button>
       </div>
